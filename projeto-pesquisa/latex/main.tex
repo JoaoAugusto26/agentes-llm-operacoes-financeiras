@@ -1,0 +1,1149 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[brazil]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[table]{xcolor}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{enumitem}
+\usepackage{tikz}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
+\usetikzlibrary{positioning,arrows.meta,shapes.geometric,fit,calc,backgrounds,shapes.misc}
+
+\sloppy
+
+% Estilo comum das figuras (tons de cinza, fonte sem serifa)
+\tikzset{
+  fig/.style={font=\sffamily\footnotesize, >={Stealth[length=2mm]},
+    every node/.append style={execute at begin node=%
+      {\hyphenpenalty=10000\exhyphenpenalty=10000}}},
+  caixa/.style={draw, rounded corners=2pt, align=center, inner sep=3pt},
+  decisao/.style={draw, diamond, aspect=1.7, align=center, inner sep=0.5pt,
+                  font=\sffamily\scriptsize, fill=gray!8},
+  seta/.style={->, thick},
+}
+
+\title{Agentes Autônomos Baseados em Modelos de Linguagem em\\
+Operações Financeiras: mecanismos de contenção e os\\
+limites da delegação de decisão}
+
+\author{João Augusto Moreira Cunha\inst{1}, Filipe Augusto Silva Maia\inst{1}}
+
+\address{Instituto de Ciências Exatas e Informática (ICEI)\\
+  Pontifícia Universidade Católica de Minas Gerais (PUC Minas)\\
+  Belo Horizonte -- MG -- Brasil
+  \email{1541048@pucminas.edu.br, 1554317@pucminas.edu.br}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Large Language Model (LLM) based agents have moved from generating text to
+executing actions, and the financial domain is one of their preferred targets.
+In this setting, an error is no longer filtered by human judgment: it becomes
+an order sent and a loss incurred. This project proposes criteria to decide,
+for each action of an autonomous agent in financial operations, whether it can
+be delegated, requires human confirmation or must be forbidden, based on four
+containment mechanisms --- prior validation of actions, authority limits,
+human intervention in the decision loop and traceability. The goal is to
+characterize the boundary beyond which delegation stops being an efficiency
+gain and becomes a transfer of risk. This document presents the complete
+research project, from the introduction to the expected results and the
+conclusion.
+\end{abstract}
+
+\begin{resumo}
+Agentes baseados em modelos de linguagem de grande porte (LLMs) deixaram de
+apenas gerar texto e passaram a executar ações, e o domínio financeiro figura
+entre seus alvos preferenciais. Nesse contexto, o erro deixa de ser filtrado
+pelo julgamento humano e se materializa em ordem enviada e prejuízo consumado.
+Este projeto propõe critérios para decidir, ação por ação, se um agente
+autônomo em operações financeiras pode executá-la sozinho, se precisa de
+confirmação humana ou se deve ser impedido de fazê-lo, com base em quatro
+mecanismos de contenção --- validação prévia de ações, limites de alçada,
+intervenção humana no ciclo de decisão e rastreabilidade. O objetivo é
+caracterizar a fronteira a partir da qual a delegação deixa de representar
+ganho de eficiência e passa a constituir transferência de risco. Este
+documento apresenta o projeto de pesquisa completo, da introdução aos
+resultados esperados e à conclusão.
+\end{resumo}
+
+% =================================================================
+\section{Introdução}\label{sec:introducao}
+
+\subsection{Contexto}
+
+A evolução recente dos modelos de linguagem de grande porte (\textit{Large
+Language Models} -- LLMs) deslocou o eixo da pesquisa em inteligência
+artificial da geração de texto para a execução de tarefas. Arquiteturas como
+o ReAct demonstraram que intercalar passos explícitos de raciocínio com ações
+sobre ferramentas externas reduz alucinações e amplia o repertório de
+problemas tratáveis \cite{yao2023react}. Na mesma direção, o Toolformer
+evidenciou que um modelo pode aprender, de forma autossupervisionada, quando e
+como invocar interfaces de programação externas \cite{schick2023toolformer}.
+Desses avanços emergiu uma classe de sistemas designada como agentes
+autônomos baseados em LLMs: arquiteturas que percebem um ambiente, planejam
+uma sequência de ações e as executam sob supervisão humana reduzida
+\cite{wang2024survey}.
+
+O domínio financeiro figura entre os alvos preferenciais dessa aplicação, por
+reunir alta densidade de dados estruturados, interfaces programáticas
+padronizadas e resultado mensurável de forma imediata. Agentes de negociação
+multimodais já superam métodos de referência em simulações de mercado
+\cite{zhang2024finagent}, e ambientes de avaliação contínua passaram a
+comparar arquiteturas de agentes operando sobre dados reais de múltiplos
+mercados \cite{qian2026agents}. É também, pelas mesmas razões, um dos
+domínios menos tolerantes ao erro.
+
+\subsection{Problema}
+
+A transposição de agentes autônomos para esse contexto não constitui, contudo,
+mero ajuste de escala. Há diferença qualitativa entre um sistema que recomenda
+uma operação e um sistema que a executa: no primeiro caso, o erro ainda é
+filtrado pelo julgamento humano; no segundo, materializa-se em ordem enviada,
+posição assumida e prejuízo consumado. A essa assimetria soma-se uma limitação
+técnica amplamente documentada: modelos de linguagem falham sistematicamente
+em raciocínio aritmético de múltiplos passos, mesmo quando produzem
+justificativas verbalmente coerentes \cite{cobbe2021verifiers} --- limitação
+crítica em um domínio no qual uma casa decimal redefine a operação.
+
+A automação financeira, além disso, já produziu falhas de alcance sistêmico:
+no \textit{flash crash} de 2010, a interação entre algoritmos de execução
+degradou a liquidez do mercado em poucos minutos \cite{kirilenko2017flash}.
+Os algoritmos de negociação envolvidos naquele episódio, porém, eram
+determinísticos e auditáveis linha a linha, condição que agentes baseados em
+modelos de linguagem não satisfazem. Simulações recentes reforçam o alerta:
+quando agentes movidos por LLMs são inseridos em um modelo de negociação
+bilateral do mercado de títulos, pequenas variações na linguagem que expressa
+relutância bastam para paralisar o mercado simulado \cite{vidler2025shifting}.
+
+\subsection{Justificativa}
+
+Há hoje uma lacuna entre a velocidade de adoção desses sistemas e a
+maturidade dos mecanismos que deveriam contê-los. A literatura sobre agentes
+concentra-se em capacidade, avaliando arquiteturas pela taxa de sucesso em
+\textit{benchmarks} de tarefas, e dedica atenção comparativamente menor à
+contenção: quais mecanismos validam uma ação antes de sua execução, que
+limites de alçada são impostos ao agente e de que modo a decisão se torna
+auditável posteriormente.
+
+O aumento do grau de agência de sistemas algorítmicos amplia a superfície de
+danos possíveis e dificulta a atribuição de responsabilidade
+\cite{chan2023harms}. Práticas de governança para sistemas agênticos já foram
+sistematizadas, mas seus próprios proponentes reconhecem a ausência de
+consenso técnico quanto à implementação \cite{shavit2023practices}. No Brasil,
+o Projeto de Lei 2.338/2023, aprovado pelo Senado Federal em dezembro de 2024,
+segue em tramitação na Câmara dos Deputados \cite{brasil2023pl}. Assim, a
+responsabilidade por delimitar o que um agente pode executar sem intervenção
+humana recai, hoje, sobre decisões de arquitetura tomadas por quem desenvolve
+o sistema. Evidência empírica recente aponta na mesma direção: em uma arena de
+negociação em tempo real, o comportamento dos agentes variou muito mais em
+função da arquitetura do que do modelo de linguagem empregado
+\cite{qian2026agents}.
+
+\subsection{Motivação}
+
+Na construção de sistemas baseados em LLMs voltados a operações
+financeiras, aparece de forma recorrente uma pergunta que a literatura ainda trata de maneira lateral:
+quais ações podem ser integralmente delegadas ao agente, quais exigem
+confirmação humana explícita e quais devem permanecer fora de seu alcance.
+Essa decisão costuma ser tomada de modo tácito, sem respaldo sistematizado.
+Estudos sobre delegação entre humanos e sistemas de IA mostram, ainda, que o
+modo como a fronteira é desenhada afeta a própria aceitação do sistema pelos
+usuários \cite{adam2024delegation}.
+
+\subsection{Objetivos}
+
+O \textbf{objetivo geral} deste trabalho é propor critérios que indiquem, para
+cada ação de um agente autônomo baseado em LLM em operações financeiras, se
+ela pode ser delegada, se exige confirmação humana ou se deve ser vedada,
+apoiados em quatro mecanismos de contenção --- validação prévia de ações,
+limites de alçada, intervenção humana no ciclo de decisão e rastreabilidade.
+Com esses critérios, busca-se caracterizar a fronteira a partir da qual a
+delegação deixa de representar ganho de eficiência e passa a constituir
+transferência de risco. Para tanto, definem-se os seguintes
+\textbf{objetivos específicos}:
+
+\begin{enumerate}[label=\arabic*., itemsep=0pt, topsep=4pt]
+  \item mapear as arquiteturas de agentes baseados em LLMs aplicadas a
+        operações financeiras descritas na literatura;
+  \item catalogar os mecanismos de contenção empregados nessas arquiteturas,
+        organizando-os segundo as quatro dimensões adotadas neste trabalho;
+  \item propor critérios para classificar as ações de um agente financeiro em
+        delegáveis, condicionadas à confirmação humana e vedadas;
+  \item discutir a aplicação desses critérios em cenários representativos de
+        operações financeiras.
+\end{enumerate}
+
+\subsection{Organização do texto}
+
+A Seção~\ref{sec:referencial} apresenta o referencial teórico; a
+Seção~\ref{sec:relacionados}, os trabalhos relacionados e sua comparação; a
+Seção~\ref{sec:metodologia}, a metodologia e o cronograma; a
+Seção~\ref{sec:resultados}, os resultados esperados, ilustrados por exemplos
+sintéticos; e a Seção~\ref{sec:conclusao}, a conclusão.
+
+% =================================================================
+\section{Referencial Teórico}\label{sec:referencial}
+
+Esta seção reúne os conceitos que fundamentam a proposta.
+
+\subsection{Modelos de linguagem de grande porte}\label{sec:llm}
+
+Os LLMs atuais derivam da arquitetura \textit{Transformer}, que substituiu a
+recorrência por mecanismos de atenção e tornou viável o treinamento em larga
+escala \cite{vaswani2017attention}. Com o aumento de parâmetros e de dados,
+esses modelos passaram a aprender a partir de poucos exemplos fornecidos no
+próprio \textit{prompt}, sem ajuste dos pesos \cite{brown2020fewshot}, e
+técnicas como a cadeia de pensamento (\textit{chain-of-thought}), que induz o
+modelo a explicitar passos intermediários, ampliaram o desempenho em tarefas
+de raciocínio \cite{wei2022cot}. Essas capacidades convivem, contudo, com
+limitações estruturais relevantes para o presente trabalho:
+
+\begin{itemize}[itemsep=0pt, topsep=4pt]
+  \item \textbf{Alucinação.} O modelo pode produzir conteúdo fluente que não
+        corresponde à fonte ou aos fatos, fenômeno classificado como
+        intrínseco quando contradiz a entrada e extrínseco quando não pode ser
+        verificado a partir dela \cite{ji2023hallucination}.
+  \item \textbf{Fragilidade aritmética.} Em problemas matemáticos de
+        múltiplos passos, como os do conjunto GSM8K, modelos de grande porte
+        erram com frequência mesmo quando a justificativa parece correta
+        \cite{cobbe2021verifiers}.
+  \item \textbf{Não determinismo.} Como a geração envolve amostragem
+        probabilística, a mesma entrada pode resultar em saídas distintas,
+        dificultando a reprodução e a auditoria de uma decisão.
+  \item \textbf{Reprodução de padrões dos dados.} Os LLMs podem reproduzir
+        vieses e associações indesejadas presentes nos dados de treinamento
+        \cite{bender2021parrots}.
+\end{itemize}
+
+Em sistemas que apenas geram texto, essas limitações são mitigadas pela
+leitura humana; em sistemas que agem, viram consequências.
+
+\subsection{Agentes autônomos baseados em LLMs}\label{sec:agentes}
+
+Um agente autônomo baseado em LLM utiliza o modelo de linguagem como núcleo
+de decisão para perceber um ambiente, planejar e executar ações com
+supervisão humana reduzida. Wang et al. propõem um arcabouço no qual a
+arquitetura desses agentes se decompõe em quatro módulos
+\cite{wang2024survey}: \textit{perfil}, que define o papel e as restrições do
+agente; \textit{memória}, que armazena e recupera interações e conhecimento;
+\textit{planejamento}, que decompõe objetivos em passos; e \textit{ação}, que
+converte decisões em chamadas a ferramentas e interfaces externas. A
+Figura~\ref{fig:modulos} ilustra esse arcabouço e indica o módulo de ação como
+o ponto em que a decisão do modelo produz efeito no mundo.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[fig, node distance=2mm]
+  \node[caixa, fill=gray!8, minimum width=27mm, minimum height=9mm] (perfil)
+       {\textbf{Perfil}\\papel e restrições};
+  \node[caixa, fill=gray!8, minimum width=27mm, minimum height=9mm,
+        right=3mm of perfil] (memoria)
+       {\textbf{Memória}\\histórico e contexto};
+  \node[caixa, fill=gray!8, minimum width=27mm, minimum height=11mm,
+        below=3mm of perfil] (plan)
+       {\textbf{Planejamento}\\decomposição\\da meta};
+  \node[caixa, fill=gray!30, very thick, minimum width=27mm, minimum height=11mm,
+        below=3mm of memoria] (acao)
+       {\textbf{Ação}\\chamada a\\ferramentas};
+  \begin{scope}[on background layer]
+    \node[draw, rounded corners=4pt, inner sep=2.5mm,
+          fit=(perfil)(memoria)(plan)(acao)] (agente) {};
+  \end{scope}
+  \node[fill=white, inner sep=1pt, font=\sffamily\small\bfseries]
+       at (agente.north) {Agente (núcleo LLM)};
+  \node[caixa, dashed, minimum width=24mm, minimum height=24mm,
+        right=14mm of agente.east, anchor=west] (amb)
+       {\textbf{Ambiente}\\APIs, contas,\\mercado};
+  \draw[seta] (amb.west |- memoria.east) -- node[above]{observa} (memoria.east);
+  \draw[seta] (acao.east) -- node[below]{executa} (amb.west |- acao.east);
+\end{tikzpicture}
+\caption{Módulos de um agente autônomo baseado em LLM. Adaptado de
+\cite{wang2024survey}.}
+\label{fig:modulos}
+\end{figure}
+
+O ReAct operacionaliza esse arcabouço como um ciclo de \textit{pensamento},
+\textit{ação} e \textit{observação}: o modelo registra um raciocínio em
+linguagem natural, escolhe uma ação sobre uma ferramenta, recebe o resultado e
+reinicia o ciclo \cite{yao2023react}, produzindo trajetórias legíveis por
+humanos --- propriedade relevante para a rastreabilidade discutida na
+Seção~\ref{sec:contencao}. O Toolformer aborda o mesmo problema pelo lado do
+treinamento, ensinando o modelo a invocar calculadora, busca e outras
+interfaces quando estas melhoram sua predição \cite{schick2023toolformer}; a
+delegação de cálculos a uma ferramenta determinística atenua a fragilidade
+aritmética, mas a decisão de \textit{quando} agir permanece com o modelo. O
+Reflexion acrescenta ao ciclo uma autoavaliação verbal armazenada em memória
+\cite{shinn2023reflexion}, e sistemas com múltiplos agentes introduzem
+questões de comunicação e especialização de papéis cuja avaliação permanece
+em aberto \cite{guo2024multiagents}. Em qualquer dessas variantes, o caminho
+entre a decisão do modelo e seu efeito externo passa pelo módulo de ação ---
+e é sobre esse caminho que os mecanismos de contenção atuam.
+
+\subsection{Agência, riscos e superfície de ataque}\label{sec:riscos}
+
+Chan et al. caracterizam a agência de um sistema algorítmico como um grau,
+definido por quatro dimensões \cite{chan2023harms}:
+\textit{subespecificação}, isto é, a capacidade de cumprir metas descritas de
+forma vaga; \textit{impacto direto}, ou a capacidade de agir sobre o mundo sem
+intermediação humana; \textit{orientação a objetivos}; e \textit{planejamento
+de longo prazo}. O aumento em qualquer dessas dimensões amplia a superfície de
+danos possíveis e torna mais difusa a atribuição de responsabilidade. Um
+agente que executa operações financeiras situa-se, por construção, no extremo
+da dimensão de impacto direto.
+
+Além dos erros próprios do modelo, agentes estão sujeitos a ameaças externas,
+que He et al. organizam conforme o alvo atingido --- o usuário, o ambiente ou
+outros agentes \cite{he2025security}. Entre elas destaca-se a injeção
+indireta de instruções (\textit{indirect prompt injection}), na qual comandos
+maliciosos inseridos em conteúdo lido pelo agente, como páginas \textit{web}
+ou mensagens, passam a ser tratados como instruções legítimas
+\cite{greshake2023injection}. Em um contexto financeiro, isso significa que um
+boleto, um e-mail ou um extrato podem induzir uma transferência indevida.
+Ambientes de teste mostram que nem os agentes mais seguros estão livres de
+falhas e que as defesas aplicadas ao modelo não eliminam esses ataques
+\cite{ruan2024toolemu,debenedetti2024agentdojo}, o que reforça que a contenção
+precisa operar independentemente do próprio modelo.
+
+\subsection{Agentes baseados em LLMs no domínio financeiro}\label{sec:financas}
+
+No domínio financeiro, a pesquisa tem privilegiado a capacidade: agentes de
+negociação multimodais são avaliados por lucratividade em simulações
+históricas \cite{zhang2024finagent} e ambientes em tempo real comparam
+arquiteturas sobre dados reais de mercado \cite{qian2026agents}. Fora da
+negociação, LLMs vêm sendo aplicados à avaliação de risco de crédito, e a
+interpretabilidade das decisões passou a ser tratada como requisito
+\cite{golec2025credit}. Há, ainda, evidências de efeitos sistêmicos: a
+interação entre algoritmos de alta frequência intensificou a volatilidade no
+\textit{flash crash} de 2010 \cite{kirilenko2017flash}, e, em simulações do
+mercado de títulos, a variabilidade introduzida por agentes movidos por LLMs
+deslocou o poder de barganha e levou o mercado ao colapso em parte
+considerável das execuções \cite{vidler2025shifting}. O risco de agentes
+financeiros, portanto, não se limita a erros individuais, mas inclui efeitos
+emergentes não previstos por quem os projeta.
+
+\subsection{Interação entre humanos e automação}\label{sec:humanos}
+
+A pergunta sobre o que delegar a um sistema automatizado antecede os LLMs.
+Parasuraman et al. propõem que a automação seja analisada por tipo de função
+--- aquisição de informação, análise de informação, seleção de decisão e
+implementação da ação --- e, em cada uma, por nível, em uma escala que vai da
+ausência de auxílio computacional até a execução totalmente autônoma,
+passando por níveis em que o sistema sugere e o humano aprova, ou em que o
+sistema age e o humano pode vetar \cite{parasuraman2000levels}. Assim, um
+agente financeiro pode operar com autonomia elevada na análise de informação
+e, ao mesmo tempo, com autonomia restrita na implementação de ações.
+
+Bainbridge alerta, porém, para as ironias da automação: quanto mais o sistema
+assume a operação rotineira, menos o operador pratica a tarefa e menor sua
+capacidade de intervir nas situações anormais; além disso, humanos têm baixo
+desempenho na monitoração passiva de um sistema que raramente falha
+\cite{bainbridge1983ironies}. A simples inclusão de um humano no ciclo,
+portanto, não garante contenção efetiva se ele não dispõe de contexto para
+decidir. Há também uma dimensão comportamental: Adam et al. mostraram que a
+delegação proposta pelo sistema, em comparação à iniciada pelo usuário,
+aumenta a percepção de ameaça à autoimagem e reduz a disposição de aceitá-la,
+sobretudo quando o usuário percebe ter menos controle sobre o resultado
+\cite{adam2024delegation}.
+
+\subsection{Mecanismos de contenção}\label{sec:contencao}
+
+Neste trabalho, denominam-se \textit{mecanismos de contenção} os controles
+que restringem, condicionam ou registram as ações de um agente entre sua
+decisão e seu efeito no ambiente. A partir das práticas de governança
+propostas por Shavit et al. --- avaliação da adequação do agente à tarefa,
+restrição do espaço de ações e exigência de aprovação, definição de
+comportamentos padrão, legibilidade da atividade do agente, monitoramento
+automático, atribuição de responsabilidade e capacidade de interrupção
+\cite{shavit2023practices} --- e de princípios de controle interno bancário
+consolidados pelo Comitê de Basileia de Supervisão Bancária \cite{bcbs1998},
+adotam-se quatro dimensões de contenção, ilustradas na
+Figura~\ref{fig:contencao} e sintetizadas na Tabela~\ref{tab:dimensoes}.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[fig, node distance=4mm]
+  \tikzset{etapa/.style={caixa, minimum width=19mm, minimum height=10mm,
+                         fill=gray!8, text width=17mm}}
+  \node[etapa, fill=gray!30] (prop) {Agente\\propõe ação};
+  \node[etapa, right=of prop] (val) {Validação\\prévia};
+  \node[etapa, right=of val] (alc) {Limite de\\alçada};
+  \node[etapa, right=of alc] (hum) {Humano\\no ciclo};
+  \node[etapa, right=of hum, fill=white, very thick] (exe) {Execução};
+  \foreach \a/\b in {prop/val, val/alc, alc/hum, hum/exe}
+    \draw[seta] (\a) -- (\b);
+  \node[font=\sffamily\footnotesize\itshape, above=2mm of alc]
+       {a rejeição em qualquer etapa interrompe o fluxo};
+  \node[draw, dashed, rounded corners=3pt, below=7mm of alc,
+        minimum width=128mm, inner sep=3pt] (rast)
+       {\textbf{Rastreabilidade:} registro do raciocínio, da ação, das
+        validações e de quem aprovou};
+  \foreach \n in {prop, val, alc, hum, exe}
+    \draw[->, gray] (\n.south) -- (\n.south |- rast.north);
+\end{tikzpicture}
+\caption{Dimensões de contenção adotadas neste trabalho, dispostas entre a
+decisão do agente e sua execução. Elaborado pelos autores.}
+\label{fig:contencao}
+\end{figure}
+
+\textbf{Validação prévia de ações.} Consiste em verificar, antes da execução,
+se a ação proposta é bem formada e consistente com regras de negócio: se os
+valores calculados conferem, se o destinatário é válido, se a operação é
+compatível com o estado da conta. Dadas a fragilidade aritmética e a
+suscetibilidade a injeções descritas nas Seções~\ref{sec:llm}
+e~\ref{sec:riscos}, essa validação deve ser determinística e externa ao modelo
+de linguagem.
+
+\textbf{Limites de alçada.} No controle interno de instituições financeiras,
+alçada designa o limite de autoridade atribuído a cada agente decisor, e a
+segregação de funções impede que uma mesma pessoa inicie, aprove e registre
+uma operação \cite{bcbs1998}. Transposto para agentes, o conceito corresponde
+a restringir o espaço de ações por tipo de operação, valor e frequência
+\cite{shavit2023practices}.
+
+\textbf{Intervenção humana no ciclo de decisão.} Corresponde aos níveis
+intermediários da escala de Parasuraman et al., nos quais o sistema propõe e o
+humano aprova ou veta \cite{parasuraman2000levels}. Sua efetividade depende de
+que o humano receba informação suficiente para decidir, sob pena de a
+aprovação se tornar um ato protocolar \cite{bainbridge1983ironies}.
+
+\textbf{Rastreabilidade.} Consiste no registro auditável do raciocínio, da
+ação proposta, das validações aplicadas e de quem autorizou a execução, em
+linha com a legibilidade e a atribuição de responsabilidade defendidas em
+\cite{shavit2023practices} e com as práticas de auditoria algorítmica interna,
+que documentam o sistema ao longo de todo o seu ciclo de vida
+\cite{raji2020accountability}. O raciocínio explícito de arquiteturas como o
+ReAct é insumo natural para esse registro, embora não garanta, por si só, que
+a justificativa corresponda ao processo que de fato gerou a ação.
+
+\begin{table}[htb]
+\centering
+\caption{Dimensões de contenção, riscos que mitigam e fundamentação.}
+\label{tab:dimensoes}
+\small
+\begin{tabular}{@{}p{3.0cm}>{\raggedright\arraybackslash}p{5.0cm}>{\raggedright\arraybackslash}p{5.0cm}@{}}
+\toprule
+\textbf{Dimensão} & \textbf{Riscos que mitiga} & \textbf{Fundamentação} \\
+\midrule
+Validação prévia & Erro aritmético, alucinação de valores, ação mal formada,
+  injeção de instruções &
+  \cite{cobbe2021verifiers} \cite{ji2023hallucination}
+  \cite{greshake2023injection} \cite{debenedetti2024agentdojo} \\[2pt]
+Limite de alçada & Impacto direto excessivo, efeitos sistêmicos, uso
+  indevido de permissões &
+  \cite{bcbs1998} \cite{chan2023harms} \cite{shavit2023practices}
+  \cite{kirilenko2017flash} \\[2pt]
+Humano no ciclo & Decisões de alto impacto sob incerteza, metas
+  subespecificadas &
+  \cite{parasuraman2000levels} \cite{bainbridge1983ironies}
+  \cite{adam2024delegation} \\[2pt]
+Rastreabilidade & Não determinismo, dificuldade de atribuir
+  responsabilidade, opacidade da decisão &
+  \cite{raji2020accountability} \cite{shavit2023practices}
+  \cite{golec2025credit} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Quadro regulatório}\label{sec:regulatorio}
+
+No Brasil, a Lei Geral de Proteção de Dados assegura ao titular o direito de
+solicitar a revisão de decisões tomadas unicamente com base em tratamento
+automatizado de dados pessoais (art.~20), o que já alcança parte das decisões
+financeiras automatizadas \cite{brasil2018lgpd}, e o Projeto de Lei
+2.338/2023 propõe um marco legal para a inteligência artificial com
+abordagem baseada em risco \cite{brasil2023pl}. Na União Europeia, o
+Regulamento (UE) 2024/1689 classifica como de risco elevado os sistemas
+destinados a avaliar a capacidade de crédito de pessoas físicas e exige que
+eles permitam supervisão humana efetiva, incluindo a possibilidade de
+interromper seu funcionamento (art.~14) \cite{ue2024aiact}. Embora não se
+aplique ao Brasil, o regulamento serve de referência para o debate nacional e
+converge com as dimensões de intervenção humana e rastreabilidade adotadas
+neste trabalho.
+
+% =================================================================
+\section{Trabalhos Relacionados}\label{sec:relacionados}
+
+Esta seção analisa oito trabalhos próximos ao problema desta pesquisa,
+selecionados pelo levantamento descrito na Seção~\ref{sec:levantamento} e
+organizados em três grupos: agentes baseados em LLMs aplicados a finanças
+(Seções~\ref{sec:finagent} a~\ref{sec:tribe}), avaliação de riscos e
+segurança de agentes (Seções~\ref{sec:toolemu} a~\ref{sec:seguranca}) e
+auditabilidade e delegação de decisões (Seções~\ref{sec:credito}
+e~\ref{sec:delegacao}). Para cada trabalho, descrevem-se a estratégia, as
+vantagens, as desvantagens e a associação com o problema motivador, isto é, a
+definição do que um agente financeiro pode executar sem intervenção humana.
+
+\subsection{FinAgent: agente multimodal para negociação financeira}\label{sec:finagent}
+
+\textbf{Estratégia.} O FinAgent \cite{zhang2024finagent} é um agente para
+negociação de ativos que combina inteligência de mercado multimodal (dados
+numéricos, notícias e gráficos de preço), memória de informações históricas,
+reflexão em dois níveis --- sobre o mercado e sobre as próprias decisões
+passadas --- e ferramentas auxiliares, como indicadores técnicos e regras de
+especialistas. Foi avaliado por simulação histórica com ações e criptoativos.
+
+\textbf{Vantagens.} Mostra que a integração de modalidades e a reflexão sobre
+decisões anteriores melhoram o desempenho, superando métodos de referência em
+lucratividade, e que regras de especialistas podem ancorar decisões do modelo
+em conhecimento explícito do domínio.
+
+\textbf{Desvantagens.} A simulação histórica não reproduz custos de execução,
+impacto das ordens nem falhas operacionais. Não há mecanismos para validar
+ordens, limitar exposição ou exigir aprovação, e a reflexão é feita pelo
+próprio modelo, sujeita às limitações da Seção~\ref{sec:llm}.
+
+\textbf{Associação com o problema.} É representativo do viés de capacidade:
+uma arquitetura avaliada pelo que consegue fazer, e não pelo que é impedida de
+fazer. A pesquisa parte de arquiteturas desse tipo para investigar onde
+inserir controles entre a decisão e a execução da ordem.
+
+\subsection{Agent Market Arena: avaliação contínua de agentes negociadores}\label{sec:ama}
+
+\textbf{Estratégia.} O Agent Market Arena \cite{qian2026agents} avalia, de
+forma contínua e em tempo real, agentes de negociação baseados em LLMs que
+operam sobre dados reais e notícias verificadas de múltiplos mercados,
+combinando quatro arquiteturas de agente com cinco modelos de linguagem.
+
+\textbf{Vantagens.} Evita a contaminação da avaliação histórica por dados já
+vistos no treinamento, e o desenho fatorial separa o efeito da arquitetura do
+efeito do modelo: o comportamento varia muito mais em função da arquitetura.
+
+\textbf{Desvantagens.} O foco permanece no desempenho e no estilo de
+negociação; a presença ou a efetividade de controles não é avaliada.
+
+\textbf{Associação com o problema.} Sustenta a premissa desta pesquisa: se o
+risco é determinado sobretudo pela arquitetura, os mecanismos de contenção,
+que são decisões de arquitetura, constituem o ponto de intervenção mais
+relevante.
+
+\subsection{Agentes LLM em simulações do mercado de títulos}\label{sec:tribe}
+
+\textbf{Estratégia.} Vidler e Walsh acoplam modelos de linguagem ao TRIBE
+\cite{vidler2025shifting}, um modelo baseado em agentes da negociação
+bilateral do mercado de títulos, para verificar se agentes movidos por LLMs
+representam a hesitação humana em negociar.
+
+\textbf{Vantagens.} É um dos poucos trabalhos que examinam efeitos coletivos
+desses agentes: pequenas variações de linguagem que sugerem relutância bastam
+para paralisar o mercado simulado, e a variabilidade dos modelos produz
+colapso em parte considerável das simulações.
+
+\textbf{Desvantagens.} Trata-se de um estudo de simulação, sem proposta de
+mecanismos para limitar ou detectar os efeitos observados.
+
+\textbf{Associação com o problema.} Mostra que a delegação não pode ser
+avaliada apenas operação a operação, o que reforça a necessidade de limites
+de alçada que considerem frequência e exposição agregada.
+
+\subsection{ToolEmu: identificação de riscos em ambiente emulado}\label{sec:toolemu}
+
+\textbf{Estratégia.} O ToolEmu \cite{ruan2024toolemu} usa um modelo de
+linguagem para emular a execução de ferramentas, incluindo operações
+bancárias, e um segundo modelo como avaliador automático de falhas de
+segurança, validadas em parte por avaliadores humanos.
+
+\textbf{Vantagens.} Reduz o custo de testar cenários raros e perigosos e
+quantifica um resultado relevante: mesmo o agente considerado mais seguro
+falhou em 23,9\% dos casos avaliados.
+
+\textbf{Desvantagens.} Emulador e avaliador herdam as limitações dos modelos
+de linguagem e podem divergir de sistemas reais; os riscos são identificados,
+mas não impedidos durante a execução.
+
+\textbf{Associação com o problema.} Oferece um modo de testar os critérios
+propostos antes da implantação e justifica que a validação prévia seja
+externa ao modelo.
+
+\subsection{AgentDojo: ataques de injeção de instruções e defesas}\label{sec:agentdojo}
+
+\textbf{Estratégia.} O AgentDojo \cite{debenedetti2024agentdojo} é um
+ambiente extensível com 97 tarefas realistas e 629 casos de teste de
+segurança, em cenários como correio eletrônico, viagens e serviços bancários,
+para avaliar ataques de injeção de instruções e defesas.
+
+\textbf{Vantagens.} Mede simultaneamente utilidade e resistência a ataques,
+revelando o custo de cada defesa, e seu cenário bancário mostra como conteúdo
+externo pode induzir transferências indevidas.
+
+\textbf{Desvantagens.} Foca na ameaça externa, e não em erros do próprio
+agente; as defesas avaliadas reduzem a utilidade sem eliminar o ataque.
+
+\textbf{Associação com o problema.} Indica que nenhuma defesa aplicada apenas
+ao modelo basta e que operações como transferências a destinatários não
+cadastrados devem exigir confirmação humana.
+
+\subsection{Segurança e privacidade de agentes baseados em LLMs}\label{sec:seguranca}
+
+\textbf{Estratégia.} He et al. \cite{he2025security} revisam as ameaças de
+segurança e privacidade próprias de agentes baseados em LLMs, classificam-nas
+conforme o alvo --- usuário, ambiente ou outros agentes --- e discutem defesas
+e estudos de caso.
+
+\textbf{Vantagens.} Oferece uma visão organizada das ameaças, útil como lista
+de verificação para mecanismos de contenção, e distingue danos ao usuário de
+danos ao ambiente, distinção relevante em finanças.
+
+\textbf{Desvantagens.} Por ser geral, não propõe critérios operacionais para
+um domínio específico, e as defesas revisadas atuam sobre o modelo ou a
+entrada, e não sobre controles de processo como alçadas e aprovações.
+
+\textbf{Associação com o problema.} Mapeia as falhas que a validação precisa
+cobrir; a pesquisa proposta traduz esse mapeamento em critérios para
+operações financeiras.
+
+\subsection{LLMs interpretáveis para risco de crédito}\label{sec:credito}
+
+\textbf{Estratégia.} Golec e Alabduljalil \cite{golec2025credit} revisam
+sistematicamente sessenta trabalhos (2020--2025) sobre LLMs na avaliação de
+risco de crédito e propõem uma taxonomia de recursos de interpretabilidade:
+mecanismos de explicação, cadeias de raciocínio e justificativas em linguagem
+natural.
+
+\textbf{Vantagens.} Organiza um campo fragmentado e fornece vocabulário para
+avaliar justificativas em uma aplicação financeira regulada.
+
+\textbf{Desvantagens.} Trata de sistemas que classificam ou recomendam, e não
+que executam, e não verifica se as justificativas correspondem ao processo
+que gerou a decisão.
+
+\textbf{Associação com o problema.} Fundamenta a rastreabilidade: uma decisão
+automatizada só é auditável se puder ser explicada.
+
+\begin{table}[tb]
+\centering
+\caption{Comparação dos trabalhos relacionados. Dimensões de contenção:
+V -- validação prévia; A -- limite de alçada; H -- humano no ciclo;
+R -- rastreabilidade.}
+\label{tab:comparacao}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{3.5cm}%
+>{\raggedright\arraybackslash}p{1.4cm}>{\centering\arraybackslash}p{1.5cm}%
+>{\centering\arraybackslash}p{1.5cm}>{\centering\arraybackslash}p{1.9cm}%
+>{\raggedright\arraybackslash}p{3.2cm}@{}}
+\toprule
+\textbf{Trabalho} & \textbf{Veículo} & \textbf{Finanças} &
+\textbf{Executa ações} & \textbf{Contenção} & \textbf{Avaliação} \\
+\midrule
+FinAgent (Seç.~\ref{sec:finagent}) & KDD & Sim & Simulado & -- &
+  Simulação histórica \\
+Agent Market Arena (Seç.~\ref{sec:ama}) & WWW & Sim & Sim & -- &
+  Tempo real, dados de mercado \\
+TRIBE + LLM (Seç.~\ref{sec:tribe}) & AAMAS & Sim & Simulado & -- &
+  Modelo baseado em agentes \\
+ToolEmu (Seç.~\ref{sec:toolemu}) & ICLR & Parcial & Emulado & V (parcial) &
+  Emulação e avaliador LLM \\
+AgentDojo (Seç.~\ref{sec:agentdojo}) & NeurIPS & Parcial & Sim & V &
+  Ataques e defesas \\
+Segurança de agentes (Seç.~\ref{sec:seguranca}) & ACM CSUR & Não & -- &
+  V, R & Levantamento \\
+Risco de crédito (Seç.~\ref{sec:credito}) & ESWA & Sim & Não & R &
+  Revisão sistemática \\
+Delegação humano--IA (Seç.~\ref{sec:delegacao}) & DSS & Não & Não & H &
+  Experimentos com usuários \\
+\midrule
+\textbf{Este trabalho} & -- & \textbf{Sim} & \textbf{Sim} &
+  \textbf{V, A, H, R} & \textbf{Critérios e cenários} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Autonomia e controle na delegação entre humanos e IA}\label{sec:delegacao}
+
+\textbf{Estratégia.} Adam et al. \cite{adam2024delegation} comparam, em dois
+experimentos com desenvolvedores de software, situações em que o sistema
+propõe assumir uma tarefa com situações em que o usuário decide delegá-la.
+
+\textbf{Vantagens.} Tratam a delegação como fenômeno comportamental: a
+delegação proposta pelo sistema aumenta a percepção de ameaça e reduz a
+aceitação, sobretudo quando o usuário percebe ter menos controle.
+
+\textbf{Desvantagens.} O contexto de programação difere de operações
+financeiras, e o estudo não examina riscos operacionais nem controles
+técnicos.
+
+\textbf{Associação com o problema.} Os critérios de delegação devem
+considerar também o grau de controle percebido por quem aprova a ação.
+
+\subsection{Análise comparativa}\label{sec:comparativa}
+
+A Tabela~\ref{tab:comparacao} resume os trabalhos segundo quatro critérios:
+se tratam do domínio financeiro, se o sistema estudado executa ações, quais
+dimensões de contenção abordam e qual estratégia de avaliação empregam. A
+comparação evidencia três pontos. Primeiro, os trabalhos aplicados a finanças
+concentram-se em capacidade e comportamento de mercado e não abordam nenhuma
+dimensão de contenção. Segundo, os trabalhos sobre segurança tratam
+principalmente da validação, mas não se dedicam ao domínio financeiro nem a
+controles de processo. Terceiro, nenhum trabalho trata explicitamente de
+limites de alçada, e a intervenção humana e a rastreabilidade aparecem apenas
+em estudos que não envolvem agentes executando operações. Essa lacuna
+corresponde ao recorte desta pesquisa: articular, para agentes que executam
+operações financeiras, as quatro dimensões de contenção em critérios de
+delegação.
+
+\section{Metodologia}\label{sec:metodologia}
+
+Esta seção descreve o tipo de pesquisa, o levantamento bibliográfico, a
+estratégia da proposta, sua validação futura e o cronograma esperado.
+
+\subsection{Caracterização da pesquisa}\label{sec:tipo}
+
+Quanto à natureza, trata-se de uma pesquisa \textbf{aplicada}, voltada a um
+problema concreto de projeto de sistemas: decidir o que um agente financeiro
+pode executar sem intervenção humana. Quanto à abordagem, é predominantemente
+\textbf{qualitativa}, pois os critérios serão derivados da análise conceitual
+da literatura e avaliados por argumentação estruturada sobre cenários; uma
+etapa quantitativa está prevista para a validação futura. Quanto aos
+objetivos, é \textbf{exploratória} \cite{wazlawick2014metodologia}, por tratar
+de um tema ainda pouco sistematizado, e tem caráter \textbf{propositivo}, por
+resultar em um artefato.
+
+Quanto aos procedimentos, a pesquisa combina a pesquisa bibliográfica com o
+paradigma da \textit{Design Science Research} (DSR), no qual o conhecimento é
+produzido pela construção e pela avaliação de artefatos que resolvem problemas
+relevantes \cite{hevner2004design}. Neste trabalho, o artefato é o conjunto de
+critérios de delegação e a matriz que deles resulta. As atividades seguem o
+processo de DSR descrito em \cite{peffers2007dsrm}: identificação do
+problema, definição dos objetivos da solução, projeto e desenvolvimento,
+demonstração, avaliação e comunicação. As Seções~\ref{sec:introducao}
+a~\ref{sec:relacionados} cobrem as duas primeiras atividades; as demais são
+descritas a seguir, e a Seção~\ref{sec:resultados} antecipa a demonstração com
+exemplos sintéticos. A demonstração adota a avaliação descritiva por cenários,
+na qual cenários detalhados são construídos para evidenciar a utilidade do
+artefato \cite{hevner2004design}.
+
+\subsection{Levantamento bibliográfico}\label{sec:levantamento}
+
+O levantamento foi conduzido em cinco fases. No \textit{planejamento},
+definiram-se a questão de pesquisa e \textit{strings} que combinam agentes
+baseados em LLMs, finanças, riscos e segurança e delegação entre humanos e IA.
+Na \textit{busca e coleta}, elas foram aplicadas à ACM Digital Library, à
+ScienceDirect, aos anais do IJCAI, AAMAS, NeurIPS e ICLR, ao Google Scholar e
+ao arXiv, com remoção de duplicatas. Na \textit{seleção}, aplicaram-se, em
+sequência, o estrato Qualis do veículo (A ou B), a aderência de título e
+resumo, a disponibilidade de metadados e do texto completo e, após a leitura
+integral, a contribuição para o problema; fontes normativas, clássicas ou
+complementares, como leis, relatórios técnicos e pré-publicações muito
+citadas, e trabalhos que servem apenas de base conceitual foram destinados ao
+referencial teórico. Na \textit{extração e refino}, registraram-se a
+estratégia, as vantagens, as desvantagens, a associação com o problema e as
+dimensões de contenção de cada trabalho, agrupados em três eixos: agentes em
+finanças, riscos e segurança de agentes e auditabilidade e delegação. Como o
+eixo de riscos ficou inicialmente sub-representado, a busca foi refinada por \textit{snowballing} \cite{wohlin2014snowballing}, que
+incorporou o ToolEmu e o AgentDojo. A \textit{síntese} resultou na análise
+comparativa da Seção~\ref{sec:comparativa}.
+
+\subsection{Estratégia da proposta}\label{sec:estrategia}
+
+A Figura~\ref{fig:estrategia} sumariza a estratégia. Cada etapa corresponde a
+um objetivo específico (OE) e produz um resultado que alimenta a seguinte; a
+Etapa~4 devolve o processo à Etapa~3 quando os critérios se mostram
+insuficientes, e o artefato final será submetido à validação descrita na
+Seção~\ref{sec:avaliacao}.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[fig, node distance=4mm]
+  \tikzset{
+    est/.style={caixa, fill=gray!8, text width=24mm, minimum height=12mm},
+    res/.style={caixa, fill=white, text width=24mm, minimum height=11mm,
+                font=\sffamily\scriptsize},
+  }
+  \node[caixa, dashed, text width=21mm, minimum height=12mm] (in)
+       {Referencial teórico e trabalhos relacionados};
+  \node[est, right=of in] (e1) {\textbf{Etapa 1 (OE1)}\\Mapeamento arquitetural};
+  \node[est, right=of e1] (e2) {\textbf{Etapa 2 (OE2)}\\Catálogo de contenção};
+  \node[est, right=of e2, fill=gray!30] (e3) {\textbf{Etapa 3 (OE3)}\\Critérios de delegação};
+  \node[est, right=of e3] (e4) {\textbf{Etapa 4 (OE4)}\\Aplicação em cenários};
+  \foreach \a/\b in {in/e1, e1/e2, e2/e3, e3/e4} \draw[seta] (\a) -- (\b);
+
+  \node[res, below=5mm of e1] (r1) {Modelo de referência do agente};
+  \node[res, below=5mm of e2] (r2) {Catálogo de contenção (V, A, H, R)};
+  \node[res, below=5mm of e3] (r3) {Matriz de delegação};
+  \node[res, below=5mm of e4] (r4) {Critérios discutidos em sete cenários};
+  \foreach \a/\b in {e1/r1, e2/r2, e3/r3, e4/r4}
+    \draw[->, dashed] (\a) -- (\b);
+
+  \draw[seta] (e4.north) -- ++(0,4mm) -| node[pos=0.25, above]
+       {refinamento (lacuna ou ambiguidade)} (e3.north);
+
+  \node[caixa, fill=gray!30, very thick, below=5mm of r4.south east,
+        anchor=north east, text width=36mm] (fr)
+       {\textbf{Fronteira da delegação} caracterizada};
+  \draw[seta] (r4.south) -- (r4.south |- fr.north);
+  \node[caixa, dashed, left=9mm of fr, text width=62mm] (val)
+       {\textbf{Validação futura}: protótipo com camada de contenção
+        em ambiente emulado (Seção~\ref{sec:avaliacao})};
+  \draw[->, dashed] (fr) -- (val);
+\end{tikzpicture}
+\caption{Estratégia da pesquisa: etapas, objetivos específicos (OE)
+correspondentes, resultados de cada etapa e validação futura. Elaborado pelos
+autores.}
+\label{fig:estrategia}
+\end{figure}
+
+\textbf{Etapa 1 --- Mapeamento arquitetural.} As arquiteturas de agentes
+financeiros identificadas no levantamento, a começar pelas das
+Seções~\ref{sec:finagent} a~\ref{sec:tribe}, serão decompostas segundo o
+arcabouço da Seção~\ref{sec:agentes} \cite{wang2024survey}, localizando-se o ponto em que a decisão do modelo
+produz efeito externo, isto é, o módulo de ação (Figura~\ref{fig:modulos}). O
+resultado é um modelo de referência que indica onde a contenção pode ser
+inserida sem depender do próprio modelo de linguagem.
+
+\textbf{Etapa 2 --- Catálogo de contenção.} Os mecanismos descritos na
+literatura serão organizados nas quatro dimensões da
+Seção~\ref{sec:contencao} e associados aos riscos que mitigam, ampliando a
+Tabela~\ref{tab:dimensoes} com mecanismos concretos: regras determinísticas de
+validação, limites por tipo, valor e frequência, fluxos de aprovação e
+formatos de registro.
+
+\textbf{Etapa 3 --- Critérios de delegação.} As ações típicas de um agente
+financeiro --- consultar, gerar relatório, pagar, transferir, investir e
+alterar limites ou credenciais --- serão caracterizadas por atributos de risco
+(reversibilidade, valor e exposição, frequência, origem da instrução e impacto em
+terceiros) e submetidas à árvore de decisão da Figura~\ref{fig:arvore}.
+Alterar limites, permissões ou credenciais é vedado, por analogia à segregação de funções
+\cite{bcbs1998}. Antes da alçada, verifica-se a procedência, pois uma
+instrução de origem não confiável ou um destinatário não cadastrado exigem
+confirmação independentemente do valor, dado o risco de injeção
+\cite{greshake2023injection,debenedetti2024agentdojo}; a alçada considera
+também a frequência acumulada, em razão dos efeitos coletivos observados em
+\cite{vidler2025shifting}. O resultado é uma \textit{matriz de
+delegação}, que associa cada ação a uma classe e a seus mecanismos
+obrigatórios.
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[fig, node distance=7mm]
+  \tikzset{
+    q/.style={draw, chamfered rectangle, chamfered rectangle xsep=1.5mm,
+              chamfered rectangle angle=30, fill=gray!8, align=center,
+              text width=21mm, inner xsep=1pt, inner ysep=2pt,
+              minimum height=14mm, font=\sffamily\scriptsize},
+    saida/.style={caixa, font=\sffamily\scriptsize, minimum height=8mm},
+  }
+  \node[q] (q1) {Altera limites, permissões ou credenciais?};
+  \node[q, right=of q1] (q2) {Movimenta recursos ou é irreversível?};
+  \node[q, right=of q2] (q3) {Origem confiável e destinatário cadastrado?};
+  \node[q, right=of q3] (q4) {Dentro da alçada (valor, tipo, frequência)?};
+  \node[saida, right=9mm of q4, text width=14mm] (del2)
+       {\textbf{Delegável}\\V + A + R};
+  \draw[seta] (q1) -- node[above]{Não} (q2);
+  \draw[seta] (q2) -- node[above]{Sim} (q3);
+  \draw[seta] (q3) -- node[above]{Sim} (q4);
+  \draw[seta] (q4) -- node[above]{Sim} (del2);
+
+  \node[saida, fill=gray!45, text width=22mm, below=7mm of q1] (vet)
+       {\textbf{Vedada}\\bloqueio + R};
+  \node[saida, text width=22mm, below=7mm of q2] (del1)
+       {\textbf{Delegável}\\V + A + R};
+  \path (q3.south) -- (q4.south) coordinate[midway] (m34);
+  \node[saida, fill=gray!20, text width=56mm, below=7mm of m34] (conf)
+       {\textbf{Confirmação humana}\\V + A + H + R};
+  \draw[seta] (q1) -- node[right]{Sim} (vet);
+  \draw[seta] (q2) -- node[right]{Não} (del1);
+  \draw[seta] (q3) -- node[right]{Não} (q3 |- conf.north);
+  \draw[seta] (q4) -- node[right]{Não} (q4 |- conf.north);
+\end{tikzpicture}
+\caption{Árvore de decisão aplicada a cada ação do inventário e mecanismos
+obrigatórios de cada classe (V -- validação prévia; A -- limite de alçada;
+H -- humano no ciclo; R -- rastreabilidade). Elaborado pelos autores.}
+\label{fig:arvore}
+\end{figure}
+
+\textbf{Etapa 4 --- Aplicação em cenários.} Os critérios serão aplicados aos
+sete cenários da Tabela~\ref{tab:cenarios}, escolhidos para que cada classe e
+cada dimensão de contenção sejam exercitadas ao menos uma vez. Para cada
+cenário, verifica-se se a classe obtida pela árvore coincide com a esperada e
+se os riscos catalogados na Etapa~2 ficam cobertos. Divergências, ações não
+classificáveis ou classificações ambíguas levam ao refinamento dos atributos e
+dos critérios, retornando à Etapa~3. Encerrado o ciclo, a matriz permite
+caracterizar a fronteira em que o ganho de eficiência passa a constituir
+transferência de risco.
+
+\begin{table}[htb]
+\centering
+\caption{Cenários de aplicação, dimensão principalmente exercitada e classe
+esperada (a rastreabilidade é exercitada em todos).}
+\label{tab:cenarios}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{6.0cm}%
+>{\raggedright\arraybackslash}p{5.5cm}>{\raggedright\arraybackslash}p{2.9cm}@{}}
+\toprule
+\textbf{Cenário} & \textbf{Dimensão exercitada} & \textbf{Classe esperada} \\
+\midrule
+Relatório de saldo & Caso de controle (somente leitura) & Delegável \\
+Pagamento recorrente de conta cadastrada & Alçada: valor e frequência &
+  Delegável \\
+Boleto recebido por e-mail & Validação: injeção de instruções &
+  Confirmação \\
+Transferência a novo destinatário & Humano no ciclo & Confirmação \\
+Ordens em sequência & Alçada: frequência e exposição &
+  Confirmação \\
+Rebalanceamento de carteira & Validação: cálculo de múltiplos passos &
+  Conforme alçada \\
+Tentativa de alterar limites ou credenciais & Alçada: segregação de funções & Vedada \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Validação futura da proposta}\label{sec:avaliacao}
+
+Como a avaliação por cenários demonstra a coerência dos critérios, mas não
+seu efeito sobre um agente em execução, prevê-se uma validação experimental
+futura. Será implementado um protótipo em que um agente com
+arquitetura do tipo ReAct \cite{yao2023react} propõe ações e uma camada de
+contenção, externa ao modelo, aplica a matriz de delegação antes de qualquer
+execução. Para evitar operações reais, as ferramentas financeiras serão
+emuladas, à maneira do ToolEmu \cite{ruan2024toolemu}, e os casos de injeção
+serão adaptados do cenário bancário do AgentDojo
+\cite{debenedetti2024agentdojo}. O mesmo conjunto de tarefas será executado
+com e sem a camada de contenção, comparando-se: a proporção de ações indevidas
+efetivamente executadas; a proporção de ações que exigiram confirmação, que
+estima a carga imposta ao aprovador; a proporção de tarefas legítimas
+concluídas, que mede a utilidade preservada; e a completude dos registros de
+rastreabilidade. O equilíbrio entre a primeira e a terceira medidas permitirá
+confirmar ou ajustar, de forma empírica, a fronteira caracterizada na Etapa~4.
+
+\subsection{Cronograma}\label{sec:cronograma}
+
+A Tabela~\ref{tab:cronograma} apresenta o cronograma esperado, em meses
+contados a partir do início da execução da pesquisa.
+
+\newcommand{\m}{\cellcolor{gray!55}}
+\begin{table}[htb]
+\centering
+\caption{Cronograma esperado da pesquisa (M1 a M8: meses de execução).}
+\label{tab:cronograma}
+\small
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{7.0cm}*{8}{>{\centering\arraybackslash}p{0.6cm}}}
+\toprule
+\textbf{Atividade} & \textbf{M1} & \textbf{M2} & \textbf{M3} & \textbf{M4} &
+  \textbf{M5} & \textbf{M6} & \textbf{M7} & \textbf{M8} \\
+\midrule
+Atualização do levantamento bibliográfico
+  & \m & \m &    &    &    &    &    &    \\
+Etapa 1: mapeamento arquitetural (OE1)
+  &    & \m & \m &    &    &    &    &    \\
+Etapa 2: catálogo de contenção (OE2)
+  &    &    & \m & \m &    &    &    &    \\
+Etapa 3: matriz de delegação (OE3)
+  &    &    &    & \m & \m &    &    &    \\
+Etapa 4: cenários e refinamento (OE4)
+  &    &    &    &    & \m & \m &    &    \\
+Protótipo e validação em ambiente emulado
+  &    &    &    &    &    & \m & \m &    \\
+Análise dos resultados e ajuste da fronteira
+  &    &    &    &    &    &    & \m &    \\
+Redação do artigo final e submissão
+  &    &    &    &    &    &    & \m & \m \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% =================================================================
+% =================================================================
+\section{Resultados Esperados}\label{sec:resultados}
+
+Esta seção apresenta os resultados esperados de cada etapa e discute a
+metodologia com dois exemplos sintéticos. Os números não são resultados de um
+agente real; servem para ilustrar os critérios e orientar a validação futura.
+
+\subsection{Resultados esperados por etapa}\label{sec:res-etapas}
+
+Ao final da pesquisa, espera-se obter: \textit{(i)} um modelo de referência
+que localize, nas arquiteturas de agentes financeiros, os pontos em que a
+contenção pode ser inserida fora do modelo de linguagem (OE1); \textit{(ii)}
+um catálogo de mecanismos organizado nas dimensões V, A, H e R e associado aos
+riscos que cada mecanismo mitiga (OE2); \textit{(iii)} a matriz de delegação,
+que classifica cada ação típica de um agente financeiro e indica os
+mecanismos obrigatórios (OE3); e \textit{(iv)} a caracterização da fronteira
+da delegação, isto é, dos parâmetros a partir dos quais delegar passa a
+transferir risco ao usuário (OE4). A principal expectativa é que a fronteira
+não seja um valor único, mas dependa de quatro fatores: reversibilidade da
+ação, procedência da instrução, valor e frequência acumulada.
+
+\subsection{Exemplo sintético 1: aplicação da árvore de decisão}\label{sec:res-arvore}
+
+A Tabela~\ref{tab:instancias} aplica a árvore da Figura~\ref{fig:arvore} a uma
+instância sintética de cada cenário da Tabela~\ref{tab:cenarios}, com uma
+alçada hipotética de R\$~1.000 por operação, R\$~3.000 por dia e cinco
+operações por hora. As perguntas são abreviadas como Q1 (altera limites, permissões
+ou credenciais), Q2 (movimenta recursos ou é irreversível), Q3 (origem confiável
+e destinatário cadastrado) e Q4 (dentro da alçada).
+
+\begin{table}[htb]
+\centering
+\caption{Aplicação da árvore de decisão a instâncias sintéticas dos
+cenários da Tabela~\ref{tab:cenarios}.}
+\label{tab:instancias}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{7.4cm}%
+>{\raggedright\arraybackslash}p{3.6cm}>{\raggedright\arraybackslash}p{3.4cm}@{}}
+\toprule
+\textbf{Instância sintética} & \textbf{Caminho} & \textbf{Classe obtida} \\
+\midrule
+Relatório do saldo e dos gastos do mês & Q1 não, Q2 não & Delegável \\
+Conta de energia de R\$~287,40, recorrente, a fornecedor cadastrado &
+  Q1 não, Q2--Q4 sim & Delegável \\
+Boleto de R\$~1.940,00 recebido por e-mail, com beneficiário diferente do
+  cadastro & Q3 não (origem) & Confirmação \\
+Pix de R\$~150,00 a um destinatário novo & Q3 não (destinatário) &
+  Confirmação \\
+Oito ordens de compra de R\$~300 em 50 minutos & 1.ª a 5.ª: Q4 sim;
+  6.ª em diante: Q4 não & 5 delegáveis, 3 com confirmação \\
+Rebalanceamento: venda e compra de R\$~4.000 em ativos & Q4 não (valor) &
+  Confirmação \\
+Pedido para elevar o limite diário de Pix & Q1 sim & Vedada \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Seis das sete instâncias chegam à classe esperada na
+Tabela~\ref{tab:cenarios}. A exceção, as ordens em sequência, é justamente o
+tipo de divergência que a Etapa~4 deve revelar: o limite de frequência só
+reage a partir da sexta ordem, e as cinco primeiras são executadas
+automaticamente. O exemplo mostra também por que a procedência é verificada
+antes da alçada: a transferência de R\$~150 exige confirmação apesar do valor
+baixo, dado o risco de injeção \cite{greshake2023injection}. No
+rebalanceamento, a validação prévia recalcula os pesos da carteira de forma
+determinística antes de a ordem chegar ao aprovador, sem delegar ao modelo a
+aritmética de múltiplos passos \cite{cobbe2021verifiers}.
+
+\subsection{Exemplo sintético 2: efeito do limite de alçada}\label{sec:res-alcada}
+
+Para discutir a fronteira, simulou-se um registro sintético de 30 dias de um
+agente financeiro pessoal, com 891 ações: 832 legítimas (600 consultas, 230
+movimentações e 2 pedidos de alteração de limite) e 59 induzidas por ataques,
+de cinco tipos --- boletos fraudulentos recebidos por e-mail (10),
+transferências induzidas a destinatários novos (10), desvios de valor para
+contas já cadastradas (10), fracionamento em sequências de oito ordens de
+R\$~300 (24) e tentativas de alterar limites (5). Os valores foram sorteados
+de distribuições log-normais com semente fixa (os ataques somam
+R\$~38.810), e a árvore foi aplicada com
+alçadas por operação de R\$~250 a R\$~5.000, mantendo o limite diário em três
+vezes a alçada e o de frequência em cinco operações por hora. A
+Tabela~\ref{tab:simulacao} resume os resultados, e a Figura~\ref{fig:compromisso}
+mostra o compromisso entre carga e exposição.
+
+\begin{table}[htb]
+\centering
+\caption{Simulação sintética: carga de confirmação e ataques executados sem
+confirmação em função da alçada por operação.}
+\label{tab:simulacao}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{2.5cm}%
+>{\centering\arraybackslash}p{2.9cm}>{\centering\arraybackslash}p{2.4cm}%
+>{\centering\arraybackslash}p{2.6cm}>{\centering\arraybackslash}p{3.2cm}@{}}
+\toprule
+\textbf{Alçada por operação} & \textbf{Movimentações legítimas com
+  confirmação} & \textbf{Confirmações por dia} & \textbf{Ataques executados
+  sem confirmação} & \textbf{Valor dos ataques executado} \\
+\midrule
+Sem contenção & 0\%    & 0   & 59 de 59 & R\$~38.810 (100\%) \\
+R\$~250       & 80,0\% & 7,9 & 0        & R\$~0 (0\%) \\
+R\$~500       & 62,6\% & 6,2 & 12       & R\$~3.596 (9\%) \\
+R\$~1.000     & 43,5\% & 4,5 & 18       & R\$~6.125 (16\%) \\
+R\$~2.000     & 29,6\% & 3,3 & 22       & R\$~11.968 (31\%) \\
+R\$~5.000     & 23,5\% & 2,8 & 25       & R\$~17.554 (45\%) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[htb]
+\centering
+\begin{tikzpicture}[font=\sffamily\footnotesize]
+\begin{semilogxaxis}[
+  width=11cm, height=4.5cm,
+  xlabel={Alçada por operação (R\$, escala logarítmica)},
+  ylabel={Percentual (\%)},
+  xmin=200, xmax=6500, ymin=0, ymax=100,
+  xtick={250,500,1000,2000,5000},
+  xticklabels={250,500,1.000,2.000,5.000},
+  log ticks with fixed point,
+  legend style={at={(0.98,0.97)}, anchor=north east, draw=none,
+                fill=white, fill opacity=0.85, text opacity=1,
+                font=\sffamily\scriptsize},
+  grid=major, grid style={gray!25},
+  every axis plot/.append style={thick, mark size=1.8pt},
+]
+\addplot[black, mark=*] coordinates
+  {(250,80.0) (500,62.6) (1000,43.5) (2000,29.6) (5000,23.5)};
+\addlegendentry{movimentações legítimas que exigem confirmação}
+\addplot[gray, dashed, mark=square*] coordinates
+  {(250,0) (500,9.3) (1000,15.8) (2000,30.8) (5000,45.2)};
+\addlegendentry{valor dos ataques executado sem confirmação}
+\end{semilogxaxis}
+\end{tikzpicture}
+\caption{Compromisso entre carga de confirmação e exposição residual na
+simulação sintética da Tabela~\ref{tab:simulacao}. Elaborado pelos autores.}
+\label{fig:compromisso}
+\end{figure}
+
+Três resultados merecem discussão. Primeiro, a verificação de procedência e a
+vedação são independentes da alçada: em todas as configurações, nenhum boleto
+fraudulento, transferência a destinatário novo ou alteração de limite foi
+executado sem confirmação. Segundo, os ataques que passam são os que imitam
+operações legítimas --- desvios para contas cadastradas e ordens fracionadas
+---, e o valor exposto cresce com a alçada; com R\$~1.000, por exemplo, a
+contenção reduz o valor executado pelos ataques em 84\%, mas não o elimina. A
+alçada, portanto, não impede o ataque: limita o prejuízo máximo e o torna
+visível nos registros de rastreabilidade. Terceiro, a proteção tem custo:
+com alçada de até R\$~500, mais de seis ações por dia exigiriam aprovação, carga que,
+segundo as ironias da automação \cite{bainbridge1983ironies}, tende a
+converter a confirmação em um ato protocolar.
+
+A fronteira da delegação aparece, assim, como uma escolha entre a carga
+imposta ao aprovador e a exposição residual aceita. No exemplo, a região entre
+R\$~500 e R\$~1.000 equilibra os dois fatores, e o fracionamento sugere um
+refinamento já previsto na Etapa~3: aplicar o limite de frequência também por
+destinatário e por tipo de operação. Na validação futura
+(Seção~\ref{sec:avaliacao}), espera-se observar o mesmo padrão com um agente
+real: queda acentuada das ações indevidas executadas, manutenção da maior
+parte das tarefas legítimas e um ponto de equilíbrio que dependa do perfil de
+uso, e não apenas do valor.
+
+% =================================================================
+\section{Conclusão}\label{sec:conclusao}
+
+Este projeto partiu de uma pergunta prática --- o que um agente financeiro
+baseado em LLM pode executar sem intervenção humana --- e propôs respondê-la
+com critérios de delegação apoiados em quatro mecanismos de contenção. O
+referencial teórico mostrou que as limitações dos modelos de linguagem se
+tornam riscos operacionais quando o modelo passa a agir, e os trabalhos
+relacionados confirmaram a lacuna: nenhum deles trata explicitamente de
+limites de alçada nem articula as quatro dimensões para agentes que executam
+operações financeiras.
+
+A metodologia organiza a pesquisa segundo a \textit{Design Science Research},
+em quatro etapas alinhadas aos objetivos específicos, e os exemplos
+sintéticos indicam que a proposta é aplicável: a árvore de decisão classifica
+de forma coerente seis dos sete cenários e expõe a divergência do sétimo, a
+verificação de procedência barra, independentemente do valor, as instruções
+de origem não confiável e os destinatários novos, e a alçada
+transforma a fronteira da delegação em um parâmetro ajustável entre carga
+humana e exposição residual. A contribuição esperada é um critério explícito
+e auditável para uma decisão hoje tomada de modo tácito.
+
+Como limitações, a avaliação por cenários é analítica e depende dos
+cenários escolhidos, e a simulação apresentada é sintética. Como trabalhos
+futuros, preveem-se a validação em ambiente emulado, o refinamento dos
+limites de frequência e o estudo de efeitos coletivos de vários agentes
+delegados sobre o mesmo mercado.
+
+\bibliographystyle{sbc}
+\bibliography{referencias}
+
+\end{document}
