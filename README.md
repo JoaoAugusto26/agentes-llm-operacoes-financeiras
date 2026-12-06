@@ -16,9 +16,21 @@ O projeto reúne referencial teórico, análise de oito trabalhos relacionados, 
 * Daniel de Oliveira Capanema
 * Humberto Torres Marques Neto
 
+## Entregas
+
+| Entrega | Onde está |
+|---|---|
+| Projeto de pesquisa final (PDF, 18 páginas) | [`projeto-pesquisa/Projeto_final_revisado_overleaf.pdf`](projeto-pesquisa/Projeto_final_revisado_overleaf.pdf) |
+| Código-fonte LaTeX do projeto (template SBC) | [`projeto-pesquisa/latex`](projeto-pesquisa/latex) |
+| Vídeo do Pitch (4min53s) | [`videos/Pitch_Projeto_Final_Video.mp4`](videos/Pitch_Projeto_Final_Video.mp4) · [assistir no Google Drive](https://drive.google.com/file/d/1S2_kyNSOYzeWbUtx2QxdBoIYhSd6p00n/view?usp=drivesdk) |
+| Slides do Pitch | [`slides/Slides_Projeto_Final.pdf`](slides/Slides_Projeto_Final.pdf) |
+| Slides do seminário | [`slides/Seminario_Cunha_Maia.pdf`](slides/Seminario_Cunha_Maia.pdf) · [`.pptx`](slides/Seminario_Cunha_Maia.pptx) |
+| Entregas parciais (levantamento, resenha, fluxogramas, partes 1 a 4 do projeto) | [`partial-results`](partial-results) |
+| Simulação sintética | [`simulacao_sintetica.py`](simulacao_sintetica.py) |
+
 ## Instruções de Replicação/Reprodução
 
-O artigo foi escrito em LaTeX no template da SBC. Para compilar, importe a pasta do projeto no Overleaf (ou use `pdflatex` + `bibtex`) e compile `main.tex`.
+O artigo foi escrito em LaTeX no template da SBC. Para compilar, importe a pasta `projeto-pesquisa/latex` no Overleaf (ou use `pdflatex` + `bibtex`) e compile `main.tex`.
 
 Os números da simulação sintética (Tabela 6 e Figura 5 do artigo) são gerados pelo script `simulacao_sintetica.py`, que usa semente fixa:
 
