@@ -11,5 +11,6 @@ Entregas parciais produzidas ao longo do semestre, na ordem em que foram feitas:
 | `Projeto_1_Introducao_e_Referencial_Teorico.pdf` | Projeto, parte 1: introdução e referencial teórico |
 | `Projeto_2_Trabalhos_Relacionados.pdf` | Projeto, parte 2: trabalhos relacionados (oito trabalhos e análise comparativa) |
 | `Projeto_3_Metodologia.pdf` | Projeto, parte 3: metodologia e cronograma |
+| `Projeto_4_Resultados_e_Conclusao.pdf` | Projeto, parte 4: resultados esperados e conclusão |
 
-A versão final do projeto, com resultados esperados e conclusão, está em [`../projeto-pesquisa`](../projeto-pesquisa), e os slides do seminário estão em [`../slides`](../slides).
+A versão final do projeto, revisada com as observações do professor, está em [`../projeto-pesquisa`](../projeto-pesquisa). Os slides estão em [`../slides`](../slides) e o vídeo do Pitch em [`../videos`](../videos).
