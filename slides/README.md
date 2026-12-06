@@ -1,3 +1,8 @@
-# Este diretório é para a disponibilização dos slides produzidos na matéria em pdf, ppt.
+# Slides
 
-Faça upload do arquivo de apresentação. Caso ela tenha sido elaborada em latex, disponibilize o projeto latex e o link para acesso ao overleaf
+| Arquivo | Apresentação |
+|---|---|
+| `Slides_Projeto_Final.pdf` | Slides do Pitch (vídeo de 3 a 5 minutos), 9 slides |
+| `Seminario_Cunha_Maia.pdf` / `Seminario_Cunha_Maia.pptx` | Slides do seminário |
+
+O vídeo do Pitch está em [`../videos`](../videos).
