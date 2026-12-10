@@ -34,3 +34,17 @@ repository-code: https://github.com/JoaoAugusto26/agentes-llm-operacoes-financei
 license: CC-BY-4.0
 version: 1.0.0
 date-released: 2026-12-06
+preferred-citation:
+  type: report
+  title: "Agentes Autônomos Baseados em Modelos de Linguagem em Operações Financeiras: mecanismos de contenção e os limites da delegação de decisão"
+  authors:
+    - family-names: Cunha
+      given-names: João Augusto Moreira
+    - family-names: Maia
+      given-names: Filipe Augusto Silva
+  institution:
+    name: Pontifícia Universidade Católica de Minas Gerais
+    city: Belo Horizonte
+    country: BR
+  year: 2026
+  url: https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras

@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.pdf  binary
+*.png  binary
+*.mp4  binary
+*.pptx binary
+
+# Arquivos de terceiros (template SBC): fora da estatística de linguagens
+projeto-pesquisa/latex/*.sty linguist-vendored
+projeto-pesquisa/latex/*.bst linguist-vendored
