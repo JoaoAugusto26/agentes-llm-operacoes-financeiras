@@ -13,6 +13,6 @@ Versões e atividades entregues ao longo do semestre, na ordem em que foram feit
 | 7 | [Projeto, parte 3](07-projeto-parte-3-metodologia.pdf) | Metodologia e cronograma |
 | 8 | [Projeto, parte 4](08-projeto-parte-4-resultados-e-conclusao.pdf) | Resultados esperados e conclusão |
 
-O conteúdo destes arquivos está como foi entregue. A versão final, revisada com as observações do professor, está em [`projeto-pesquisa`](../projeto-pesquisa).
+O conteúdo destes arquivos está como foi entregue, exceto a resenha, que teve dois erros de digitação corrigidos e uma linha de formatação retirada do cabeçalho. A versão final, revisada com as observações do professor, está em [`projeto-pesquisa`](../projeto-pesquisa).
 
 [← Voltar à página principal](../README.md)
