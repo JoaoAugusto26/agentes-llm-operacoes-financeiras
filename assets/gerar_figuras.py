@@ -3,19 +3,19 @@
 arvore-*.svg        árvore de decisão (Figura 4 do artigo)
 compromisso-*.svg   carga de confirmação e exposição (Figura 5 do artigo)
 
-O gráfico executa simulacao_sintetica.py sem alterá-lo e usa os valores obtidos,
-de modo que a figura sempre corresponde à Tabela 6 do artigo.
+O gráfico usa os valores calculados por simulacao_sintetica.py, de modo que a
+figura sempre corresponde à Tabela 6 do artigo.
 
 Uso, na raiz do repositório:  python assets/gerar_figuras.py
 """
-import contextlib
-import io
 import math
-import runpy
+import sys
 from pathlib import Path
 
 RAIZ = Path(__file__).resolve().parent.parent
-LIMITES = [250, 500, 1000, 2000, 5000]
+sys.path.insert(0, str(RAIZ))
+
+from simulacao_sintetica import ALCADAS as LIMITES, gerar_acoes, resumir  # noqa: E402
 
 TEMAS = {
     "claro": dict(fundo="#ffffff", texto="#191919", apoio="#666666", grade="#e7e7e7",
@@ -29,10 +29,10 @@ ESQ, DIR, TOPO, BASE = 64, 620, 92, 360
 
 
 def simular():
-    with contextlib.redirect_stdout(io.StringIO()):
-        g = runpy.run_path(str(RAIZ / "simulacao_sintetica.py"))
-    carga = [g["out"][str(l)]["conf_legit_pct"] for l in LIMITES]
-    ataque = [round(100 * g["out"][str(l)]["att_amt"] / g["att_amount"], 1) for l in LIMITES]
+    acoes = gerar_acoes()
+    linhas = [resumir(acoes, alcada) for alcada in LIMITES]
+    carga = [linha["legitimas_com_confirmacao_pct"] for linha in linhas]
+    ataque = [linha["valor_executado_pct"] for linha in linhas]
     return carga, ataque
 
 

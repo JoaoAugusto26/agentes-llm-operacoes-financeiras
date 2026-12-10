@@ -1,6 +1,3 @@
-# Saída da simulação
-res.json
-
 # Python
 __pycache__/
 *.pyc
