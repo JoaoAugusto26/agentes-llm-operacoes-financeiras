@@ -1,12 +1,7 @@
-cff-version: 1.0.1
-message: Please cite this software using these metadata.
-# title: Sigla/Nome + descricao curta (ate 80 caracteres)
+cff-version: 1.2.0
+message: "Se usar este trabalho, cite-o com os metadados abaixo."
 title: "AgentesFin - Contenção e limites da delegação em agentes LLM financeiros"
-# abstract: Descricao completa do projeto (ate 500 caracteres)
 abstract: "Projeto de pesquisa sobre agentes autônomos baseados em LLMs em operações financeiras. Propõe critérios para decidir, ação por ação, se o agente pode executar sozinho, se precisa de confirmação humana ou se deve ser vedado, com base em validação prévia, limites de alçada, humano no ciclo e rastreabilidade. Inclui referencial teórico, oito trabalhos relacionados, metodologia em Design Science Research e exemplos sintéticos que mostram o compromisso entre carga humana e exposição a ataques."
-# Adicione ou remova autores conforme a composicao da equipe.
-# Para cada integrante, preencha family-names com o sobrenome e given-names com os demais nomes.
-# Mantenha os professores como autores quando essa for a orientacao da disciplina.
 authors:
   - family-names: Cunha
     given-names: João Augusto Moreira
@@ -35,7 +30,7 @@ keywords:
   - mecanismos de contenção
   - humano no ciclo
   - delegação de decisão
-repository-code: https://github.com/ICEI-PUC-Minas-CC-TI/plmg-cc-2026-2-ti3-plmg-cc-2026-2-ti3-group-35
+repository-code: https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras
 license: CC-BY-4.0
 version: 1.0.0
-date-released: 2026-11-26
+date-released: 2026-12-06
