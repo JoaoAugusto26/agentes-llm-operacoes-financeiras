@@ -1,9 +1,12 @@
-"""Gera o gráfico do README (versões clara e escura) a partir da simulação sintética.
+"""Gera as figuras do README, em versões clara e escura.
 
-Executa simulacao_sintetica.py sem alterá-lo e desenha os SVGs com os valores
-obtidos, de modo que a figura sempre corresponde à Tabela 6 do artigo.
+arvore-*.svg        árvore de decisão (Figura 4 do artigo)
+compromisso-*.svg   carga de confirmação e exposição (Figura 5 do artigo)
 
-Uso, na raiz do repositório:  python assets/gerar_grafico.py
+O gráfico executa simulacao_sintetica.py sem alterá-lo e usa os valores obtidos,
+de modo que a figura sempre corresponde à Tabela 6 do artigo.
+
+Uso, na raiz do repositório:  python assets/gerar_figuras.py
 """
 import contextlib
 import io
@@ -48,7 +51,8 @@ def br(valor):
 
 def desenhar(t, carga, ataque):
     s = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {LARGURA} {ALTURA}" role="img" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{LARGURA}" height="{ALTURA}" '
+        f'viewBox="0 0 {LARGURA} {ALTURA}" role="img" '
         f'font-family="\'Segoe UI\', Helvetica, Arial, sans-serif" font-size="14">',
         "<title>Carga de confirmação e exposição a ataques por limite de alçada</title>",
         f'<rect width="{LARGURA}" height="{ALTURA}" rx="8" fill="{t["fundo"]}"/>',
@@ -88,9 +92,60 @@ def desenhar(t, carga, ataque):
     return "\n".join(s) + "\n"
 
 
+def desenhar_arvore(t):
+    """Perguntas na linha de cima, classes na linha de baixo."""
+    larg, alt, passo = 176, 82, 220
+    topo, base = 24, 178
+    navy, verde, ambar, vermelho = "#0a2342", "#2e7d5b", "#d08c00", "#b83236"
+    esq = [22 + passo * i for i in range(4)]
+    perguntas = [
+        ["Altera limites,", "permissões ou", "credenciais?"],
+        ["Movimenta recursos", "ou é irreversível?"],
+        ["Origem confiável", "e destinatário", "cadastrado?"],
+        ["Dentro da alçada?", "(valor, tipo,", "frequência)"],
+    ]
+    s = [
+        '<svg xmlns="http://www.w3.org/2000/svg" width="880" height="272" viewBox="0 0 880 272" role="img" '
+        'font-family="\'Segoe UI\', Helvetica, Arial, sans-serif" font-size="15">',
+        "<title>Árvore de decisão aplicada a cada ação do agente</title>",
+        f'<defs><marker id="seta" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto">'
+        f'<path d="M0 0 10 5 0 10z" fill="{t["apoio"]}"/></marker></defs>',
+        f'<rect width="880" height="272" rx="8" fill="{t["fundo"]}"/>',
+    ]
+
+    def caixa(x0, y0, w, h, cor, linhas, tinta="#ffffff", negrito=False, borda=None):
+        s.append(f'<rect x="{x0}" y="{y0}" width="{w}" height="{h}" rx="8" fill="{cor}" stroke="{borda or cor}"/>')
+        inicio = y0 + h / 2 - 20 * (len(linhas) - 1) / 2 + 5
+        for i, linha in enumerate(linhas):
+            peso = ' font-weight="700"' if negrito and i == 0 else ""
+            s.append(f'<text x="{x0 + w / 2}" y="{inicio + 20 * i:.0f}" text-anchor="middle" fill="{tinta}"{peso}>{linha}</text>')
+
+    def seta(x1, y1, x2, y2, rotulo, rx, ry, ancora="middle"):
+        s.append(f'<line x1="{x1}" y1="{y1}" x2="{x2}" y2="{y2}" stroke="{t["apoio"]}" stroke-width="1.5" marker-end="url(#seta)"/>')
+        s.append(f'<text x="{rx}" y="{ry}" text-anchor="{ancora}" fill="{t["texto"]}">{rotulo}</text>')
+
+    for x0, linhas in zip(esq, perguntas):
+        caixa(x0, topo, larg, alt, navy, linhas, borda="#5b7899")
+    for i, rotulo in enumerate(["Não", "Sim", "Sim"]):
+        a, b = esq[i] + larg, esq[i + 1]
+        seta(a + 2, topo + alt / 2, b - 2, topo + alt / 2, rotulo, (a + b) / 2, topo + alt / 2 - 9)
+
+    fim = topo + alt
+    for x0, rotulo in [(esq[0] + 88, "Sim"), (esq[1] + 88, "Não"), (esq[2] + 88, "Não"), (esq[3] + 30, "Não"), (esq[3] + 124, "Sim")]:
+        seta(x0, fim + 2, x0, base - 2, rotulo, x0 + 9, (fim + base) / 2 + 4, "start")
+
+    caixa(esq[0], base, larg, 68, vermelho, ["Vedada", "bloqueio + R"], negrito=True)
+    caixa(esq[1], base, larg, 68, verde, ["Delegável", "V + A + R"], negrito=True)
+    caixa(esq[2], base, 280, 68, ambar, ["Confirmação humana", "V + A + H + R"], tinta="#10131a", negrito=True)
+    caixa(esq[3] + 72, base, 104, 68, verde, ["Delegável", "V + A + R"], negrito=True)
+    s.append("</svg>")
+    return "\n".join(s) + "\n"
+
+
 if __name__ == "__main__":
     carga, ataque = simular()
     for nome, tema in TEMAS.items():
-        destino = RAIZ / "assets" / f"compromisso-{nome}.svg"
-        destino.write_text(desenhar(tema, carga, ataque), encoding="utf-8", newline="\n")
-        print("gerado:", destino.relative_to(RAIZ))
+        for figura, svg in [("arvore", desenhar_arvore(tema)), ("compromisso", desenhar(tema, carga, ataque))]:
+            destino = RAIZ / "assets" / f"{figura}-{nome}.svg"
+            destino.write_text(svg, encoding="utf-8", newline="\n")
+            print("gerado:", destino.relative_to(RAIZ))

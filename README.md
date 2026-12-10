@@ -43,34 +43,14 @@ Na análise de oito trabalhos relacionados, nenhum trata explicitamente de limit
 
 ## Como cada ação é classificada
 
-```mermaid
-flowchart TD
-    Q1{"Altera limites, permissões<br/>ou credenciais?"}
-    Q2{"Movimenta recursos<br/>ou é irreversível?"}
-    Q3{"Origem confiável e<br/>destinatário cadastrado?"}
-    Q4{"Dentro da alçada?<br/>(valor, tipo, frequência)"}
-    V["<b>Vedada</b><br/>bloqueio + R"]
-    D["<b>Delegável</b><br/>V + A + R"]
-    C["<b>Confirmação humana</b><br/>V + A + H + R"]
-
-    Q1 -- Sim --> V
-    Q1 -- Não --> Q2
-    Q2 -- Não --> D
-    Q2 -- Sim --> Q3
-    Q3 -- Não --> C
-    Q3 -- Sim --> Q4
-    Q4 -- Não --> C
-    Q4 -- Sim --> D
-
-    classDef pergunta fill:#0a2342,stroke:#5b7899,color:#ffffff
-    classDef verde fill:#2e7d5b,stroke:#2e7d5b,color:#ffffff
-    classDef ambar fill:#d08c00,stroke:#d08c00,color:#10131a
-    classDef vermelho fill:#b83236,stroke:#b83236,color:#ffffff
-    class Q1,Q2,Q3,Q4 pergunta
-    class D verde
-    class C ambar
-    class V vermelho
-```
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/arvore-escuro.svg">
+    <img src="assets/arvore-claro.svg" alt="Árvore de decisão com quatro perguntas. Se a ação altera limites, permissões ou credenciais, é vedada. Se não movimenta recursos e é reversível, é delegável. Se a origem não é confiável ou o destinatário não é cadastrado, exige confirmação humana. Se está dentro da alçada, é delegável; se não, exige confirmação humana." width="880">
+  </picture>
+  <br>
+  <sub>V: validação prévia · A: limite de alçada · H: humano no ciclo · R: rastreabilidade</sub>
+</p>
 
 A procedência é verificada **antes** do valor: um Pix de R$ 150 para um destinatário novo pede confirmação mesmo sendo baixo, por causa do risco de injeção de instruções.
 
@@ -156,10 +136,10 @@ pip install -r requirements.txt
 python simulacao_sintetica.py
 ```
 
-Para gerar de novo o gráfico deste README a partir da simulação:
+Para gerar de novo as figuras deste README (o gráfico usa os valores da simulação):
 
 ```bash
-python assets/gerar_grafico.py
+python assets/gerar_figuras.py
 ```
 
 **Artigo.** Importe a pasta [`projeto-pesquisa/latex`](projeto-pesquisa/latex) no Overleaf e compile `main.tex`, ou use uma instalação local do LaTeX:
@@ -177,7 +157,7 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 ├── partial-results/          entregas parciais do semestre
 ├── slides/                   slides do Pitch e do seminário
 ├── videos/                   vídeo do Pitch
-├── assets/                   imagens do README e script do gráfico
+├── assets/                   imagens do README e script das figuras
 ├── simulacao_sintetica.py    simulação da Tabela 6 e da Figura 5
 ├── requirements.txt          dependência da simulação
 ├── CITATION.cff              metadados de citação
