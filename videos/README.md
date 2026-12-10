@@ -1,9 +1,11 @@
-# Vídeos
+# Vídeo do Pitch
 
-| Arquivo | Vídeo |
-|---|---|
-| `Pitch_Projeto_Final_Video.mp4` | Pitch do projeto (4min53s): apresentação com câmera e slides |
+[![Assistir ao Pitch do projeto](../assets/pitch.png)](https://drive.google.com/file/d/1S2_kyNSOYzeWbUtx2QxdBoIYhSd6p00n/view?usp=drivesdk)
 
-O vídeo também está no Google Drive: [assistir o Pitch](https://drive.google.com/file/d/1S2_kyNSOYzeWbUtx2QxdBoIYhSd6p00n/view?usp=drivesdk).
+Apresentação do projeto com câmera e slides, em 4min53s.
 
-Os slides usados no vídeo estão em [`../slides/Slides_Projeto_Final.pdf`](../slides/Slides_Projeto_Final.pdf).
+- [Assistir no Google Drive](https://drive.google.com/file/d/1S2_kyNSOYzeWbUtx2QxdBoIYhSd6p00n/view?usp=drivesdk)
+- [Arquivo MP4](Pitch_Projeto_Final_Video.mp4)
+- [Slides usados no vídeo](../slides/Slides_Projeto_Final.pdf)
+
+[← Voltar à página principal](../README.md)

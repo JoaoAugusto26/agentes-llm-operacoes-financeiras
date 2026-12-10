@@ -1,8 +1,10 @@
 # Slides
 
-| Arquivo | Apresentação |
+| Apresentação | Arquivos |
 |---|---|
-| `Slides_Projeto_Final.pdf` | Slides do Pitch (vídeo de 3 a 5 minutos), 9 slides |
-| `Seminario_Cunha_Maia.pdf` / `Seminario_Cunha_Maia.pptx` | Slides do seminário |
+| Pitch do projeto, 9 slides | [PDF](Slides_Projeto_Final.pdf) |
+| Seminário, 19 slides | [PDF](Seminario_Cunha_Maia.pdf) · [PPTX](Seminario_Cunha_Maia.pptx) |
 
-O vídeo do Pitch está em [`../videos`](../videos).
+O vídeo do Pitch está em [`videos`](../videos).
+
+[← Voltar à página principal](../README.md)

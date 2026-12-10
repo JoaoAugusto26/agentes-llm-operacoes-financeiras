@@ -1,16 +1,18 @@
-# Pasta para apresentar resultados parciais
+# Entregas parciais
 
-Entregas parciais produzidas ao longo do semestre, na ordem em que foram feitas:
+Versões e atividades entregues ao longo do semestre, na ordem em que foram feitas.
 
-| Arquivo | Entrega |
+| Entrega | Conteúdo |
 |---|---|
-| `levantamento.pdf` | Levantamento bibliográfico: três conferências e três periódicos (Qualis A), com um artigo e um resumo para cada |
-| `Resenha-Critica-TI.pdf` | Redação: resenha crítica sobre viés algorítmico e as obras indicadas na disciplina |
-| `fluxograma1_levantamento.pdf` | Metodologia: fluxograma do levantamento, coleta e refino dos trabalhos |
-| `fluxograma2_proposta.pdf` | Metodologia: fluxograma da metodologia da proposta (etapas 1 a 4 e árvore de decisão) |
-| `Projeto_1_Introducao_e_Referencial_Teorico.pdf` | Projeto, parte 1: introdução e referencial teórico |
-| `Projeto_2_Trabalhos_Relacionados.pdf` | Projeto, parte 2: trabalhos relacionados (oito trabalhos e análise comparativa) |
-| `Projeto_3_Metodologia.pdf` | Projeto, parte 3: metodologia e cronograma |
-| `Projeto_4_Resultados_e_Conclusao.pdf` | Projeto, parte 4: resultados esperados e conclusão |
+| [Levantamento bibliográfico](levantamento.pdf) | Três conferências e três periódicos (Qualis A), com um artigo e um resumo para cada |
+| [Resenha crítica](Resenha-Critica-TI.pdf) | Redação sobre viés algorítmico e as obras indicadas na disciplina |
+| [Fluxograma 1](fluxograma1_levantamento.pdf) | Metodologia: levantamento, coleta e refino dos trabalhos |
+| [Fluxograma 2](fluxograma2_proposta.pdf) | Metodologia: etapas 1 a 4 da proposta e árvore de decisão |
+| [Projeto, parte 1](Projeto_1_Introducao_e_Referencial_Teorico.pdf) | Introdução e referencial teórico |
+| [Projeto, parte 2](Projeto_2_Trabalhos_Relacionados.pdf) | Oito trabalhos relacionados e análise comparativa |
+| [Projeto, parte 3](Projeto_3_Metodologia.pdf) | Metodologia e cronograma |
+| [Projeto, parte 4](Projeto_4_Resultados_e_Conclusao.pdf) | Resultados esperados e conclusão |
 
-A versão final do projeto, revisada com as observações do professor, está em [`../projeto-pesquisa`](../projeto-pesquisa). Os slides estão em [`../slides`](../slides) e o vídeo do Pitch em [`../videos`](../videos).
+A versão final, revisada com as observações do professor, está em [`projeto-pesquisa`](../projeto-pesquisa).
+
+[← Voltar à página principal](../README.md)
