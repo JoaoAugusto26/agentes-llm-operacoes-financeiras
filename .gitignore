@@ -1,0 +1,23 @@
+# Saída da simulação
+res.json
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# LaTeX
+*.aux
+*.bbl
+*.blg
+*.log
+*.out
+*.synctex.gz
+*.toc
+projeto-pesquisa/latex/main.pdf
+
+# Sistema e editores
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
