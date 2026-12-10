@@ -2,8 +2,8 @@
 
 | Apresentação | Arquivos |
 |---|---|
-| Pitch do projeto, 9 slides | [PDF](Slides_Projeto_Final.pdf) |
-| Seminário, 19 slides | [PDF](Seminario_Cunha_Maia.pdf) · [PPTX](Seminario_Cunha_Maia.pptx) |
+| Pitch do projeto, 9 slides | [PDF](pitch.pdf) |
+| Seminário, 19 slides | [PDF](seminario.pdf) · [PPTX](seminario.pptx) |
 
 O vídeo do Pitch está em [`videos`](../videos).
 

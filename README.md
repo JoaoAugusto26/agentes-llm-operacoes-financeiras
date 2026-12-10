@@ -11,9 +11,9 @@
 </p>
 
 <p align="center">
-  <a href="projeto-pesquisa/Projeto_final_revisado_overleaf.pdf"><b>Ler o artigo</b></a> ·
+  <a href="projeto-pesquisa/artigo-final.pdf"><b>Ler o artigo</b></a> ·
   <a href="https://drive.google.com/file/d/1S2_kyNSOYzeWbUtx2QxdBoIYhSd6p00n/view?usp=drivesdk"><b>Assistir ao Pitch</b></a> ·
-  <a href="slides/Slides_Projeto_Final.pdf"><b>Ver os slides</b></a> ·
+  <a href="slides/pitch.pdf"><b>Ver os slides</b></a> ·
   <a href="#como-reproduzir"><b>Reproduzir</b></a> ·
   <a href="#como-citar"><b>Citar</b></a>
 </p>
@@ -121,20 +121,22 @@ A pesquisa segue a *Design Science Research*, em quatro etapas ligadas aos objet
 
 | Material | Arquivos |
 |---|---|
-| Artigo final, 18 páginas | [PDF](projeto-pesquisa/Projeto_final_revisado_overleaf.pdf) · [código LaTeX](projeto-pesquisa/latex) |
-| Pitch | [vídeo](videos/Pitch_Projeto_Final_Video.mp4) · [slides](slides/Slides_Projeto_Final.pdf) |
-| Seminário | [slides em PDF](slides/Seminario_Cunha_Maia.pdf) · [slides em PPTX](slides/Seminario_Cunha_Maia.pptx) |
-| Entregas parciais | [levantamento, resenha, fluxogramas e partes 1 a 4](partial-results) |
+| Artigo final, 18 páginas | [PDF](projeto-pesquisa/artigo-final.pdf) · [código LaTeX](projeto-pesquisa/latex) |
+| Pitch | [vídeo](videos/pitch.mp4) · [slides](slides/pitch.pdf) |
+| Seminário | [slides em PDF](slides/seminario.pdf) · [slides em PPTX](slides/seminario.pptx) |
+| Entregas parciais | [levantamento, resenha, fluxogramas e partes 1 a 4](entregas-parciais) |
 | Simulação sintética | [`simulacao_sintetica.py`](simulacao_sintetica.py) |
 
 ## Como reproduzir
 
-**Simulação** (Tabela 6 e Figura 5 do artigo). A semente é fixa, então os valores se repetem a cada execução:
+**Simulação** (Tabela 6 e Figura 5 do artigo). Requer Python 3.10 ou mais recente. A semente é fixa, então os valores se repetem a cada execução (conferido com NumPy 2.4.4):
 
 ```bash
 pip install -r requirements.txt
 python simulacao_sintetica.py
 ```
+
+A saída é a própria Tabela 6. Com `--json resultado.json`, os valores também são gravados em arquivo.
 
 Para gerar de novo as figuras deste README (o gráfico usa os valores da simulação):
 
@@ -154,7 +156,7 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 ```text
 .
 ├── projeto-pesquisa/         artigo final em PDF e código-fonte LaTeX
-├── partial-results/          entregas parciais do semestre
+├── entregas-parciais/        entregas parciais do semestre
 ├── slides/                   slides do Pitch e do seminário
 ├── videos/                   vídeo do Pitch
 ├── assets/                   imagens do README e script das figuras
@@ -171,7 +173,7 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 
 **Professores responsáveis:** Maury Meirelles Gouvea Junior, João Pedro Santos Pereira, Daniel de Oliveira Capanema e Humberto Torres Marques Neto.
 
-Trabalho desenvolvido em dupla na disciplina Trabalho Interdisciplinar III: Pesquisa Aplicada, do curso de Ciência da Computação da PUC Minas (2º semestre de 2026). Este repositório é uma cópia do original da disciplina, com o histórico de commits preservado.
+Trabalho desenvolvido em dupla na disciplina Trabalho Interdisciplinar III: Pesquisa Aplicada, do curso de Ciência da Computação da PUC Minas (2º semestre de 2026). Este repositório é uma cópia do original da disciplina, com o histórico de commits preservado e os arquivos renomeados.
 
 ## Como citar
 
