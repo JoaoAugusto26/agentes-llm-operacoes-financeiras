@@ -31,7 +31,7 @@ keywords:
   - humano no ciclo
   - delegação de decisão
 repository-code: https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras
-license: CC-BY-4.0
+license: GPL-3.0-only
 version: 1.0.0
 date-released: 2026-12-06
 preferred-citation:
@@ -47,4 +47,5 @@ preferred-citation:
     city: Belo Horizonte
     country: BR
   year: 2026
+  license: CC-BY-4.0
   url: https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras

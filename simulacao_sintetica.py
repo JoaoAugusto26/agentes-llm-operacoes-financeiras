@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Simulação sintética do limite de alçada (Tabela 6 e Figura 5 do artigo).
 
 Gera 30 dias de ações de um agente financeiro pessoal, parte delas induzida por

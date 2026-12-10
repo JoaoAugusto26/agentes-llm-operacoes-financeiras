@@ -7,7 +7,8 @@
   <img src="https://img.shields.io/badge/TI%20III-2026%2F2-0a2342" alt="Trabalho Interdisciplinar III, 2026/2">
   <img src="https://img.shields.io/badge/artigo-LaTeX%20%C2%B7%20SBC-2e7d5b" alt="Artigo em LaTeX, template SBC">
   <img src="https://img.shields.io/badge/simula%C3%A7%C3%A3o-Python%20%C2%B7%20NumPy-257de0" alt="Simulação em Python com NumPy">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/licen%C3%A7a-GPL--3.0-666666" alt="Licença GPL-3.0"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/c%C3%B3digo-GPL--3.0-666666" alt="Código sob a licença GPL-3.0"></a>
+  <a href="LICENSE-CC-BY-4.0"><img src="https://img.shields.io/badge/textos-CC%20BY%204.0-666666" alt="Textos sob a licença CC BY 4.0"></a>
 </p>
 
 <p align="center">
@@ -163,7 +164,8 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 ├── simulacao_sintetica.py    simulação da Tabela 6 e da Figura 5
 ├── requirements.txt          dependência da simulação
 ├── CITATION.cff              metadados de citação
-└── LICENSE                   GNU GPL v3.0
+├── LICENSE                   GNU GPL v3.0 (código)
+└── LICENSE-CC-BY-4.0         Creative Commons BY 4.0 (artigo, slides, vídeo e textos)
 ```
 
 ## Autores
@@ -193,4 +195,13 @@ Use o botão **Cite this repository**, na lateral desta página, ou a referênci
 
 ## Licença
 
-Distribuído sob a [GNU General Public License v3.0](LICENSE).
+Este repositório usa duas licenças:
+
+| Conteúdo | Licença |
+|---|---|
+| Código: `simulacao_sintetica.py` e `assets/gerar_figuras.py` | [GNU GPL v3.0](LICENSE) |
+| Artigo e seu código LaTeX, entregas parciais, slides, vídeo, imagens e textos | [Creative Commons Atribuição 4.0 (CC BY 4.0)](LICENSE-CC-BY-4.0) |
+
+Na prática, você pode reutilizar e adaptar os textos e as figuras, desde que cite os autores (veja [Como citar](#como-citar)). Quem distribuir o código, modificado ou não, deve manter a GPL v3.0.
+
+Os arquivos do template da SBC em `projeto-pesquisa/latex` (`sbc-template.sty`, `sbc.bst` e `caption2.sty`) são de terceiros e seguem os termos dos seus autores.

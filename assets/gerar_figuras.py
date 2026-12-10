@@ -1,3 +1,4 @@
+# SPDX-License-Identifier: GPL-3.0-only
 """Gera as figuras do README, em versões clara e escura.
 
 arvore-*.svg        árvore de decisão (Figura 4 do artigo)
