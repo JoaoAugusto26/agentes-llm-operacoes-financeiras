@@ -6,6 +6,7 @@
   <a href="https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras/actions/workflows/testes.yml"><img src="https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras/actions/workflows/testes.yml/badge.svg" alt="Testes: a simulação reproduz o artigo"></a>
   <img src="https://img.shields.io/badge/PUC%20Minas-Ci%C3%AAncia%20da%20Computa%C3%A7%C3%A3o-0a2342" alt="PUC Minas, Ciência da Computação">
   <img src="https://img.shields.io/badge/TI%20III-2026%2F2-0a2342" alt="Trabalho Interdisciplinar III, 2026/2">
+  <br>
   <img src="https://img.shields.io/badge/artigo-LaTeX%20%C2%B7%20SBC-2e7d5b" alt="Artigo em LaTeX, template SBC">
   <img src="https://img.shields.io/badge/simula%C3%A7%C3%A3o-Python%20%C2%B7%20NumPy-257de0" alt="Simulação em Python com NumPy">
   <a href="LICENSE"><img src="https://img.shields.io/badge/c%C3%B3digo-GPL--3.0-666666" alt="Código sob a licença GPL-3.0"></a>
@@ -94,12 +95,12 @@ Uma alçada baixa protege mais, mas enche a pessoa de pedidos de confirmação. 
 
 | Alçada por operação | Movimentações legítimas com confirmação | Confirmações por dia | Ataques executados sem confirmação | Valor dos ataques executado |
 |---|:---:|:---:|:---:|:---:|
-| Sem contenção | 0% | 0 | 59 de 59 | R$ 38.810 (100%) |
-| R$ 250 | 80,0% | 7,9 | 0 | R$ 0 (0%) |
-| R$ 500 | 62,6% | 6,2 | 12 | R$ 3.596 (9%) |
-| R$ 1.000 | 43,5% | 4,5 | 18 | R$ 6.125 (16%) |
-| R$ 2.000 | 29,6% | 3,3 | 22 | R$ 11.968 (31%) |
-| R$ 5.000 | 23,5% | 2,8 | 25 | R$ 17.554 (45%) |
+| Sem contenção | 0% | 0 | 59 de 59 | R$&nbsp;38.810&nbsp;(100%) |
+| R$ 250 | 80,0% | 7,9 | 0 | R$&nbsp;0&nbsp;(0%) |
+| R$ 500 | 62,6% | 6,2 | 12 | R$&nbsp;3.596&nbsp;(9%) |
+| R$ 1.000 | 43,5% | 4,5 | 18 | R$&nbsp;6.125&nbsp;(16%) |
+| R$ 2.000 | 29,6% | 3,3 | 22 | R$&nbsp;11.968&nbsp;(31%) |
+| R$ 5.000 | 23,5% | 2,8 | 25 | R$&nbsp;17.554&nbsp;(45%) |
 
 > [!NOTE]
 > Os números vêm de uma **simulação sintética** e não medem um agente real. Eles ilustram os critérios e orientam a validação futura, prevista em ambiente emulado.

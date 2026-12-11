@@ -5,6 +5,7 @@
 <p align="center">
   <a href="https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras/actions/workflows/testes.yml"><img src="https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras/actions/workflows/testes.yml/badge.svg" alt="Tests: the simulation reproduces the paper"></a>
   <img src="https://img.shields.io/badge/PUC%20Minas-Computer%20Science-0a2342" alt="PUC Minas, Computer Science">
+  <br>
   <img src="https://img.shields.io/badge/paper-LaTeX%20%C2%B7%20SBC-2e7d5b" alt="Paper written in LaTeX with the SBC template">
   <img src="https://img.shields.io/badge/simulation-Python%20%C2%B7%20NumPy-257de0" alt="Simulation in Python with NumPy">
   <a href="LICENSE"><img src="https://img.shields.io/badge/code-GPL--3.0-666666" alt="Code under the GPL-3.0 license"></a>
@@ -97,12 +98,12 @@ A low authority limit protects more, but floods the person with confirmation req
 
 | Authority limit per operation | Legitimate transactions needing confirmation | Confirmations per day | Attacks executed without confirmation | Value of attacks executed |
 |---|:---:|:---:|:---:|:---:|
-| No containment | 0% | 0 | 59 of 59 | R$ 38,810 (100%) |
-| R$ 250 | 80.0% | 7.9 | 0 | R$ 0 (0%) |
-| R$ 500 | 62.6% | 6.2 | 12 | R$ 3,596 (9%) |
-| R$ 1,000 | 43.5% | 4.5 | 18 | R$ 6,125 (16%) |
-| R$ 2,000 | 29.6% | 3.3 | 22 | R$ 11,968 (31%) |
-| R$ 5,000 | 23.5% | 2.8 | 25 | R$ 17,554 (45%) |
+| No containment | 0% | 0 | 59 of 59 | R$&nbsp;38,810&nbsp;(100%) |
+| R$ 250 | 80.0% | 7.9 | 0 | R$&nbsp;0&nbsp;(0%) |
+| R$ 500 | 62.6% | 6.2 | 12 | R$&nbsp;3,596&nbsp;(9%) |
+| R$ 1,000 | 43.5% | 4.5 | 18 | R$&nbsp;6,125&nbsp;(16%) |
+| R$ 2,000 | 29.6% | 3.3 | 22 | R$&nbsp;11,968&nbsp;(31%) |
+| R$ 5,000 | 23.5% | 2.8 | 25 | R$&nbsp;17,554&nbsp;(45%) |
 
 > [!NOTE]
 > These numbers come from a **synthetic simulation** and do not measure a real agent. They illustrate the criteria and guide the future validation, planned for an emulated environment.
