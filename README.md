@@ -3,12 +3,17 @@
 </p>
 
 <p align="center">
+  <a href="https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras/actions/workflows/testes.yml"><img src="https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras/actions/workflows/testes.yml/badge.svg" alt="Testes: a simulação reproduz o artigo"></a>
   <img src="https://img.shields.io/badge/PUC%20Minas-Ci%C3%AAncia%20da%20Computa%C3%A7%C3%A3o-0a2342" alt="PUC Minas, Ciência da Computação">
   <img src="https://img.shields.io/badge/TI%20III-2026%2F2-0a2342" alt="Trabalho Interdisciplinar III, 2026/2">
   <img src="https://img.shields.io/badge/artigo-LaTeX%20%C2%B7%20SBC-2e7d5b" alt="Artigo em LaTeX, template SBC">
   <img src="https://img.shields.io/badge/simula%C3%A7%C3%A3o-Python%20%C2%B7%20NumPy-257de0" alt="Simulação em Python com NumPy">
   <a href="LICENSE"><img src="https://img.shields.io/badge/c%C3%B3digo-GPL--3.0-666666" alt="Código sob a licença GPL-3.0"></a>
   <a href="LICENSE-CC-BY-4.0"><img src="https://img.shields.io/badge/textos-CC%20BY%204.0-666666" alt="Textos sob a licença CC BY 4.0"></a>
+</p>
+
+<p align="center">
+  <b>Português</b> · <a href="README.en.md">English</a>
 </p>
 
 <p align="center">
@@ -130,7 +135,7 @@ A pesquisa segue a *Design Science Research*, em quatro etapas ligadas aos objet
 
 ## Como reproduzir
 
-**Simulação** (Tabela 6 e Figura 5 do artigo). Requer Python 3.10 ou mais recente. A semente é fixa, então os valores se repetem a cada execução (conferido com NumPy 2.4.4):
+**Simulação** (Tabela 6 e Figura 5 do artigo). Requer Python 3.10 ou mais recente. A semente é fixa, então os valores se repetem a cada execução:
 
 ```bash
 pip install -r requirements.txt
@@ -138,6 +143,12 @@ python simulacao_sintetica.py
 ```
 
 A saída é a própria Tabela 6. Com `--json resultado.json`, os valores também são gravados em arquivo.
+
+**Testes.** Leem a Tabela 6 e a Figura 5 no código LaTeX do artigo e comparam com a simulação. Também conferem os sete cenários, as tabelas dos READMEs e as figuras. O GitHub roda os testes a cada envio, no Linux, no macOS e no Windows:
+
+```bash
+python tests/teste_simulacao.py
+```
 
 Para gerar de novo as figuras deste README (o gráfico usa os valores da simulação):
 
@@ -161,6 +172,7 @@ pdflatex main && bibtex main && pdflatex main && pdflatex main
 ├── slides/                   slides do Pitch e do seminário
 ├── videos/                   vídeo do Pitch
 ├── assets/                   imagens do README e script das figuras
+├── tests/                    compara a simulação com o artigo
 ├── simulacao_sintetica.py    simulação da Tabela 6 e da Figura 5
 ├── requirements.txt          dependência da simulação
 ├── CITATION.cff              metadados de citação
@@ -199,7 +211,7 @@ Este repositório usa duas licenças:
 
 | Conteúdo | Licença |
 |---|---|
-| Código: `simulacao_sintetica.py` e `assets/gerar_figuras.py` | [GNU GPL v3.0](LICENSE) |
+| Código: `simulacao_sintetica.py`, `assets/gerar_figuras.py` e `tests` | [GNU GPL v3.0](LICENSE) |
 | Artigo e seu código LaTeX, entregas parciais, slides, vídeo, imagens e textos | [Creative Commons Atribuição 4.0 (CC BY 4.0)](LICENSE-CC-BY-4.0) |
 
 Na prática, você pode reutilizar e adaptar os textos e as figuras, desde que cite os autores (veja [Como citar](#como-citar)). Quem distribuir o código, modificado ou não, deve manter a GPL v3.0.
