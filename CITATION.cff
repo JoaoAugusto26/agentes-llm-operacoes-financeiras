@@ -33,7 +33,7 @@ keywords:
 repository-code: https://github.com/JoaoAugusto26/agentes-llm-operacoes-financeiras
 license: GPL-3.0-only
 version: 1.0.0
-date-released: 2026-12-06
+date-released: 2026-12-10
 preferred-citation:
   type: report
   title: "Agentes Autônomos Baseados em Modelos de Linguagem em Operações Financeiras: mecanismos de contenção e os limites da delegação de decisão"
